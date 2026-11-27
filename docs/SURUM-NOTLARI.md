@@ -29,8 +29,7 @@ fb13963e6d1e8bc85ff4aa25e18a0d1dd59ad6fdfdb0b41759b0ca402ba7040e  t3-gem-o1-pard
 
 ## Kurulum
 
-1. Dosyanın özetini denetleyin: Linux'ta `sha256sum -c <dosya>.img.sha256`, Windows'ta
-   `Get-FileHash <dosya>.img.xz -Algorithm SHA256`.
+1. Dosyanın özetini denetleyin: `sha256sum -c <dosya>.img.sha256`.
 2. `.img.xz` dosyasını balenaEtcher ya da Raspberry Pi Imager ile SD karta yazın (açmanıza gerek yok).
 3. Kartın açılış anahtarları SD konumunda olsun. Ethernet'i bağlayın (masaüstü imajında HDMI da),
    güç verin.
@@ -38,18 +37,18 @@ fb13963e6d1e8bc85ff4aa25e18a0d1dd59ad6fdfdb0b41759b0ca402ba7040e  t3-gem-o1-pard
 5. Ağdan bağlanmak için bilgisayarın Ethernet adresini `10.42.0.11/24` yapın:
    `ssh pardus@10.42.0.12`.
 
-İlk açılışta sistem kendini SD kartın tamamına genişletir ve her kart kendi SSH anahtarını üretir.
+İlk açılışta kök bölüm SD kartın kalanına genişler ve her kart kendi SSH anahtarını üretir.
 
 ## Neler çalışıyor (kartta denendi, 22 Kasım)
 
 | | Masaüstü | Ekransız |
 |---|---|---|
-| HDMI görüntü, Pardus giriş ekranı ve XFCE masaüstü | ✅ | ❌ (ekran yok) |
-| HDMI ses | ✅ sürücü hatasız açılıyor, 44,1 kHz; hoparlörlü ekranda henüz dinlenmedi | ❌ |
-| Ethernet, Wi-Fi, Bluetooth, USB, PCIe/NVMe, eMMC, CAN | ✅ (sürücüler yükleniyor; ayrıntılı test Debian çekirdeğiyle yapılmıştı) | ✅ ağ (SSH) çalışıyor; Wi-Fi/BT/CAN sürücüleri yüklü |
-| GPU (PowerVR BXS-4-64), Vulkan | ✅ Mesa 26.1.6 | ✅ sürücü ve firmware çalışıyor; Vulkan için Mesa bu imajda yok |
-| C7x yapay zekâ DSP'leri (2 adet) | ✅ TI deneme firmware'i | ✅ ikisi de çalışıyor |
-| Pardus depolarından güncelleme (`apt`, Pardus Güncelleyici) | ✅ | ✅ (`apt`) |
+| HDMI görüntü, Pardus giriş ekranı ve XFCE masaüstü | var | yok (ekran yok) |
+| HDMI ses | sürücü hatasız açılıyor, 44,1 kHz; hoparlörlü ekranda henüz dinlenmedi | yok |
+| Ethernet, Wi-Fi, Bluetooth, USB, PCIe/NVMe, eMMC, CAN | (sürücüler yükleniyor; ayrıntılı test Debian çekirdeğiyle yapılmıştı) | ağ (SSH) çalışıyor; Wi-Fi/BT/CAN sürücüleri yüklü |
+| GPU (PowerVR BXS-4-64), Vulkan | Mesa 26.1.6 | sürücü ve firmware çalışıyor; Vulkan için Mesa bu imajda yok |
+| C7x yapay zekâ DSP'leri (2 adet) | TI deneme firmware'i | ikisi de çalışıyor |
+| Pardus depolarından güncelleme (`apt`, Pardus Güncelleyici) | çalışıyor | çalışıyor (`apt`) |
 | Açılış süresi / boşta bellek | ölçülmedi | **15,0 s / 298 MB** |
 
 ## Çekirdek güncellemeleri

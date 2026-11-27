@@ -33,11 +33,11 @@ bilgisayarın Ethernet adresi `10.42.0.11/24` yapılıp `ssh pardus@10.42.0.12`.
 
 ## Durum
 
-İki imaj derlendi ve denetlendi (22 Kasım): BOOT bölümünde 7.3.5 çekirdeği (ham `Image`, `ARMd` imzası) ve kart tanımı, masaüstü paketinde `tidss`, `sii902x`, `display-connector`, McASP ve `hdmi-codec` ses modülleri ile `powervr`; kart tanımında AM62P ekran birimi, HDMI köprüsü, ses kartı, GPU, `rgmii-rxid`. **Kartta henüz açılmadı.**
+İki imaj derlendi ve denetlendi (22 Kasım): BOOT bölümünde 7.3.5 çekirdeği (ham `Image`, `ARMd` imzası) ve kart tanımı, masaüstü paketinde `tidss`, `sii902x`, `display-connector`, McASP ve `hdmi-codec` ses modülleri ile `powervr`; kart tanımında AM62P ekran birimi, HDMI köprüsü, ses kartı, GPU, `rgmii-rxid`. **İki imaj da karta yazıldı ve açıldı; masaüstü imajında HDMI görüntü ve XFCE masaüstü çalıştı.**
 
-Kart tanımının kaynağı ve paketler ana yayında kartta denenmiş olanlarla aynıdır (DTB'nin işlemci
-ortak dosyalarından gelen kısmı 7.3'ünkü) (HDMI görüntü ve ses, GPU,
-C7x, Ethernet, Wi-Fi: ana yayının sürüm notu). Fark yalnız çekirdekte: 7.3'te HDMI ses ayrıştırıcısının
+Kart tanımının kaynağı ve paketler ana yayında kartta denenmiş olanlarla aynıdır; DTB'nin işlemci
+ortak dosyalarından gelen kısmı 7.3'ünkü. HDMI görüntü ve ses, GPU, C7x, Ethernet ve Wi-Fi için ana
+yayının sürüm notuna bakın. Fark yalnız çekirdekte: 7.3'te HDMI ses ayrıştırıcısının
 `playback-only` hatası zaten düzeltilmiş, DSS sürücüsü 7.2'ye daha yakın.
 
 ## Çekirdek güncellemeleri

@@ -175,6 +175,7 @@ gemstone/
 ├── board/               kartta çalışan çekirdek güncelleme betiği (bu depo)
 ├── kernels/<ad>/        çekirdek başına build.sh ve patches/ (bu depo);
 │                        src/, build/, out/ derlemede oluşur (depoya girmez)
+├── configs/             trixie 6.12.118 config kopyaları (bu depo; elle yazılmaz)
 ├── patches/             T3 çekirdeği için yama (bu depo)
 ├── docs/                ayrıntılı belgeler (bu depo)
 │
@@ -194,6 +195,9 @@ gemstone/
     └── …-<boyut>-<tarih>-own-k<çekirdek>.img(.xz)   ← 03: SD kart imajı
 release/<sürüm>/         ← 06: yayın klasörü (imajlar out/'a sabit bağlantı, ek yer tutmaz)
 ```
+
+`configs/` altındaki dosyalar elle yazılmaz. `kernels/trixie/build.sh`, `versions.env` içindeki paket adıyla Debian'dan ham config'i indirir, kart satırlarını üstüne yazar ve derlemeden önce `kernels/trixie/build/.config` (ekransız) ya da `kernels/trixie-hdmi/build/.config` (masaüstü) olarak kaydeder. Bu klasörler `.gitignore` ile depoya girmediği için aynı dosyaların bir kopyası `configs/` altında durur. Derleme bu kopyayı okumaz; betik her çalıştığında config'i yeniden üretir.
+
 ### İmaj nasıl oluşur
 
 `scripts/03-rootfs-image.sh`:

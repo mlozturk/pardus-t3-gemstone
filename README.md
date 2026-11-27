@@ -174,6 +174,7 @@ gemstone/
 ├── board/               on-board kernel update script (this repo)
 ├── kernels/<name>/      per-kernel build.sh and patches/ (this repo);
 │                        src/, build/, out/ appear during the build (not in the repo)
+├── configs/             copies of the trixie 6.12.118 configs (this repo; not written by hand)
 ├── patches/             patch for the T3 kernel (this repo)
 ├── docs/                detailed documents (this repo)
 │
@@ -193,6 +194,8 @@ gemstone/
     └── …-<flavor>-<date>-own-k<kernel>.img(.xz)   ← 03: SD card image
 release/<version>/       ← 06: release folder (images hard-link into out/, no extra space)
 ```
+
+The files under `configs/` are not written by hand. `kernels/trixie/build.sh` downloads Debian's raw config using the package name in `versions.env`, writes the board lines on top, and saves it before the compile as `kernels/trixie/build/.config` (headless) or `kernels/trixie-hdmi/build/.config` (desktop). Those directories are gitignored, so a copy of the same files is kept under `configs/`. The build does not read that copy; the script produces the config again each time it runs.
 
 ### How the image is created
 
