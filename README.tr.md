@@ -39,6 +39,7 @@ kök dosya sistemi tek komutla derlenir. Çıktı bir ISO değil; SD karta yazı
 
 - Pardus 25 (x86_64) bir bilgisayar ya da sanal makine *(Debian 13 tabanlı bir dağıtım)*.
   Önerilen: 4 işlemci, 4–6 GB RAM, 60 GB boş disk.
+- Makine **x86_64** olmalı (çapraz derleyiciler x86_64 programıdır); sanal makinede VT-x/AMD-V açık olmalı.
 - İnternet bağlantısı *(kaynaklar ve Pardus paketleri indirilir)*.
 - SD kart *(en az 16 GB)* ve kart okuyucu.
 
@@ -47,14 +48,15 @@ kök dosya sistemi tek komutla derlenir. Çıktı bir ISO değil; SD karta yazı
 ```bash
 # 1. Bağımlılıklar
 sudo apt-get update
-sudo apt-get install -y git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
+sudo apt-get install -y build-essential ca-certificates \
+  git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
   python3-setuptools python3-pyelftools python3-dev python3-cryptography python3-yaml \
   python3-jsonschema yamllint device-tree-compiler u-boot-tools \
   debootstrap qemu-user-static binfmt-support \
   libncurses-dev libelf-dev libdw-dev lz4 lzop kpartx parted dosfstools e2fsprogs btrfs-progs \
   rsync ccache kmod cpio xz-utils zstd fakeroot dpkg-dev debhelper wget
 
-# 2. Depoyu al
+# 2. Depoyu al (normal kullanıcıyla; sudo kullanmadan)
 git clone https://github.com/mlozturk/pardus-t3-gemstone.git gemstone
 cd gemstone
 
@@ -65,13 +67,17 @@ cd gemstone
 
 Derleme bitince `BUILD_OK <imaj>` yazar. Sonucu mevcut olan adımları atladığı için ilk derlemeden sonra yeniden çalıştırmak sadece değişen şeyleri yeniden derler.
 
+- Depoyu `sudo git clone` ile almayın. Klasör root'a ait olursa `00-fetch-sources.sh` derleyiciyi
+  indiremez ve açık bir hata vermeden durur; git de "dubious ownership" uyarısı verir. Daha önce
+  `sudo` ile alındıysa: `sudo chown -R "$(id -un):$(id -gn)" gemstone`.
+
 ## Derleme adımları
 
 `build.sh` sırasıyla dört adımı çalıştırır:
 
 | Adım | Betik | İlk seferde | Üretilen |
 |---|---|---|---|
-| 1. Kaynaklar | `scripts/00-fetch-sources.sh` | ~20 dk | derleyiciler, U-Boot, TF-A, OP-TEE, TI firmware (sürümler `versions.env`'den) |
+| 1. Kaynaklar | `scripts/00-fetch-sources.sh` | ~20 dk | derleyiciler, U-Boot, T3 Linux (`linux/`), TF-A, OP-TEE, TI firmware (sürümler `versions.env`'den) |
 | 2. Bootloader | `scripts/01-bootloader.sh` | ~3 dk | `out/boot/tiboot3.bin`, `tispl.bin`, `u-boot.img` |
 | 3. Çekirdek | `kernels/<ad>/build.sh` (T3 için `scripts/02-kernel.sh`) | 10–90 dk | `kernels/<ad>/out/` (`.deb`, `Image`, DTB) |
 | 4. Sistem + imaj | `scripts/03-rootfs-image.sh` (**sudo**) | ~60–75 dk | `out/…-<boyut>-<tarih>-own-k<çekirdek>.img(.xz, .sha256)` |
@@ -99,11 +105,14 @@ BOOT bölümü 128 MB FAT32'dir ve bu dosyaları kartın beklediği düzende ta�
 | `./build.sh desktop` | `--flavor lite --kernel lts-hdmi` |
 | `./build.sh headless` | `--flavor minimal --kernel mainline` |
 
+Kısayola `--kernel` ya da `--flavor` eklenirse kısayolun değeri yerine o kullanılır (ör.
+`./build.sh desktop --kernel trixie-hdmi`). `image` modunda varsayılan yoktur; ikisi de verilmelidir.
+
 Ek seçenekler:
 
 | Seçenek | Etkisi |
 |---|---|
-| `--rebuild-kernel` | Paket mevcut olsa bile çekirdeği yeniden derler |
+| `--rebuild-kernel` | Paket mevcut olsa bile çekirdeği yeniden derler; `versions.env`'de çekirdek sürümü değiştiyse gerekir |
 | `--distro debian` | Pardus yerine Debian 13 kök dosya sistemi |
 | `--release <sürüm>` | Daha sıkı sıkıştırma (`xz -6`) ve `release/<sürüm>/` klasörü: imajlar, `SHA256SUMS`, sürüm notu, `BUILDINFO.txt` (`scripts/06-release.sh`) |
 | `--xz <N>` | `.img.xz` sıkıştırma düzeyi (varsayılan 3) |
@@ -332,10 +341,11 @@ Bu destek ana Linux'a (kernel.org) henüz girmediği için AM67A görüntü biri
 - Yamaların durumunu izlemek: <https://lore.kernel.org/dri-devel/?q=am62p+dss>
 
 Ayrıntılı karşılaştırma ve karar tablosu:
-[docs/BELGE.md §20](docs/BELGE.md#20-neden-debianın-hazır-kernelini-kullanamıyoruz-kernel-kaynağı-kararı).
+[docs/BELGE.md §20](docs/BELGE.md#20-debianın-hazır-çekirdeği-neden-kullanılamıyor-çekirdek-kaynağı-kararı).
 
 ## Sorun giderme
 
+Derleme makinesinde karşılaşılan hatalar ve çözümleri: [docs/PROSEDUR.md §9](docs/PROSEDUR.md#9-sorun-giderme).  
 Kart açılmazsa, açılış aşamaları ve çözülmüş sorunlar:   [docs/BELGE.md](docs/BELGE.md).  
 Adım adım yordam: [docs/PROSEDUR.md](docs/PROSEDUR.md).
 

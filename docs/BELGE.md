@@ -1,9 +1,9 @@
 # T3 Gemstone O1 için kaynaktan derlenmiş Pardus 25
 
 **Ne:** T3 Gemstone O1 geliştirme kartı (TI AM67A işlemcili, Raspberry Pi boyutunda bir bilgisayar)
-için, **açılıştan masaüstüne kadar her parçası kaynak koddan bizim derlediğimiz** bir Pardus 25 sistemi
-ve bunu tekrar tekrar üreten betikler.
-**Durum (25 Kasım 2026):** Kart, kendi derlediğimiz zincirle Pardus 25 masaüstüne açılıyor.
+için, **açılıştan masaüstüne kadar her parçası kaynak koddan derlenen** bir Pardus 25 sistemi ve
+bunu tekrar tekrar üreten betikler.
+**Durum:** Kart, bu depoda derlenen açılış zinciriyle Pardus 25 masaüstüne açılıyor.
 **Ana yayın 6.18 LTS** (destek Aralık 2028'e kadar): masaüstü `lite`, 6.18'e taşınmış HDMI
 yamalarıyla (`6.18.64-gemstone-hdmi+`, §27); ekransız `minimal`, yamasız
 (`6.18.64-gemstone-mainline`, §24). 7.3.5 (§28) ve Pardus 25'in kendi 6.12.118 çekirdeği (§29)
@@ -11,11 +11,10 @@ ile ikinci ve üçüncü yayınlar da üretildi. Kartta HDMI görüntü, masaüs
 **C7x DSP** çalışıyor (§23). Çekirdek SD kartı yeniden yazmadan ağ üzerinden güncellenebiliyor
 (§22). Önceki masaüstü çekirdeği Debian 7.2.12 + HDMI yamaları (§21) seçenek olarak duruyor.
 **Nerede derleniyor:** x86_64 Linux derleme makinesi; depo kökü.
-**Başlangıç tarihi:** 5 Kasım 2026
 
-> **Depo sürümü notu (15 Kasım 2026):** Betikler depo kökünde çalışır ve kaynaklar
+> **Depo sürümü notu:** Betikler depo kökünde çalışır ve kaynaklar
 > `scripts/00-fetch-sources.sh` ile indirilir. `03`
-> **varsayılan olarak tamamen bizim zinciri (`-own`) üretir**; `.own-bl` / `.own-initrd`
+> **varsayılan olarak tamamen kaynaktan derlenen zinciri (`-own`) üretir**; `.own-bl` / `.own-initrd`
 > işaretlerine gerek kalmadı. T3'ün dosyalarıyla karşılaştırma için `VENDOR_BL=1` /
 > `VENDOR_INITRD=1` (ya da `.vendor-bl` / `.vendor-initrd` işaretleri) kullanılır. BOOT
 > bölümündeki kullanılmayan `initrd.img` ve `extlinux/` kaldırıldı. Kısa kullanım: depo kökündeki
@@ -23,51 +22,51 @@ ile ikinci ve üçüncü yayınlar da üretildi. Kartta HDMI görüntü, masaüs
 
 ---
 
-## Bir bakışta: ne yaptık?
+## Bir bakışta: neler yapıldı?
 
-1. **Kartın üreticisinin (T3) hazır sistemini kullanmadan**, kartı açan tüm yazılımları kaynak
-   koddan derledik: bootloader (açılış yükleyicisi), Linux çekirdeği, initramfs ve Pardus.
-2. Kartın neden ilk başta açılmadığını bulduk: SD karttaki açılış bölümünün **biçimi** (FAT32
-   düzeni) kartın içindeki ROM'un okuyabileceği şekilde değildi. Düzelttik (§12 #20).
-3. Pardus 25'i ARM kart için kurduk. Pardus ARM kartlar için resmi imaj yayınlamıyor; bizimki
-   Pardus depolarından kurulmuş, resmi olmayan bir ARM sürümü (§15).
+1. **Kartın üreticisinin (T3) hazır sistemi kullanılmadan**, kartı açan tüm yazılımlar kaynak
+   koddan derlendi: bootloader (açılış yükleyicisi), Linux çekirdeği, initramfs ve Pardus.
+2. Kartın ilk başta açılmamasının nedeni bulundu: SD karttaki açılış bölümünün **biçimi** (FAT32
+   düzeni) kartın içindeki ROM'un okuyabileceği şekilde değildi. Düzeltildi (§12 #20).
+3. Pardus 25 ARM kart için kuruldu. Pardus ARM kartlar için resmi imaj yayınlamıyor; bu imaj
+   Pardus depolarından kurulmuş, resmi olmayan bir ARM sürümüdür (§15).
 4. Biri tam (XFCE + LibreOffice + Firefox), biri **hızlı ve sade** (minimal Pardus XFCE) iki
-   sürüm hazırladık (§19).
-5. Kartın donanımını test ettik: Ethernet, Wi-Fi, Bluetooth, USB, PCIe, eMMC, sensörler, CAN,
+   sürüm hazırlandı (§19).
+5. Kartın donanımı test edildi: Ethernet, Wi-Fi, Bluetooth, USB, PCIe, eMMC, sensörler, CAN,
    güvenli dünya (OP-TEE) çalışıyor (§13.4).
-6. Kart üreticisinin (T3) çekirdeğinden kurtulduk: **Debian'ın çekirdek kaynağı + HDMI yamaları +
-   kendi kart tarifimiz** ile `7.2.12-gemstone+` çekirdeğini derledik, kartta çalıştırdık ve açılış
-   günlüğündeki (dmesg) hataları temizledik (§21).
-7. Yeni çekirdeği kartı sökmeden, **SSH üzerinden** kurmanın yolunu hazırladık (§22).
-8. **GPU'yu (PowerVR BXS-4-64) çalıştırdık**: ana Linux'un sürücüsü, TI'ın firmware'i ve Mesa 26 ile
+6. Kart üreticisinin (T3) çekirdeğine bağımlılık kaldırıldı: **Debian'ın çekirdek kaynağı + HDMI
+   yamaları + depodaki kart tarifi** ile `7.2.12-gemstone+` çekirdeği derlendi, kartta çalıştırıldı
+   ve açılış günlüğündeki (dmesg) hatalar temizlendi (§21).
+7. Yeni çekirdeği kartı sökmeden, **SSH üzerinden** kurmanın yolu hazırlandı (§22).
+8. **GPU (PowerVR BXS-4-64) çalışıyor**: ana Linux'un sürücüsü, TI'ın firmware'i ve Mesa 26 ile
    Vulkan kartta çalışıyor. Yapay zekâ hızlandırıcısı olan iki C7x DSP de açılıyor (§23).
-9. **Hiç yama içermeyen** bir çekirdek seçeneği ekledik: kernel.org'un uzun destekli (LTS) 6.18
+9. **Hiç yama içermeyen** bir çekirdek seçeneği eklendi: kernel.org'un uzun destekli (LTS) 6.18
    sürümü, küçük bir ayarla; ekransız (HDMI'sız) kullanım için. (İlk sürümü 7.3.5'ti; kartta açıldı,
-   sonra destek süresi uzun olsun diye 6.18 LTS'e geçildi.) Bununla en küçük sistem boyutu `minimal`'i
-   hazırladık: 285 paket, 181 MB'lık imaj (§24).
-10. İki imajı **yayınlanacak biçimde** (sıkıştırılmış imaj + SHA-256 özeti + sürüm notu) ürettik
+   sonra destek süresi uzun olsun diye 6.18 LTS'e geçildi.) Bununla en küçük sistem boyutu `minimal`
+   hazırlandı: 285 paket, 181 MB'lık imaj (§24).
+10. İki imaj **yayınlanacak biçimde** (sıkıştırılmış imaj + SHA-256 özeti + sürüm notu) üretildi
     (§25, `docs/SURUM-NOTLARI.md`).
-11. Betikleri düzenledik: her şey **tek komutla** (`./build.sh desktop` / `headless`), kart tanımı
+11. Betikler düzenlendi: her şey **tek komutla** (`./build.sh desktop` / `headless`), kart tanımı
     **tek kaynakta** (`board/dts/`; T3'ün kendi 6.12'si bu klasörü kullanmaz), bütün sürümler **tek dosyada**
     (`versions.env`) (§26).
 
-**Kartı açan zincir ve kimin olduğu:**
+**Kartı açan zincir ve kaynağı:**
 
-| Aşama | Ne işe yarar | Şimdi kimin |
+| Aşama | Ne işe yarar | Kaynağı |
 |---|---|---|
 | ROM | Yonganın içinde, SD karttan ilk dosyayı okur | TI (değiştirilemez) |
-| Bootloader (3 dosya) | Belleği açar, güvenliği kurar, Linux'u yükler | **Bizim derlememiz** |
+| Bootloader (3 dosya) | Belleği açar, güvenliği kurar, Linux'u yükler | **Bu depoda kaynaktan derlenir** |
 | TI güvenlik ve güç firmware'i | Bootloader'ın içine paketlenen kapalı parçalar | TI (kaynak kodu yayınlanmıyor) |
-| Linux çekirdeği + donanım tarifi (DTB) | İşletim sisteminin kalbi | **Bizim derlememiz** (Debian 7.2.12 kaynağı + yamalar, §21; ya da yamasız 6.18 LTS, §24) |
-| initramfs | Asıl sistemi bulup başlatır | **Bizim** (Debian aracıyla) |
-| Pardus 25 | Masaüstü, programlar | **Bizim kurulumumuz** |
+| Linux çekirdeği + donanım tarifi (DTB) | Donanımı yönetir, sistemi başlatır | **Bu depoda kaynaktan derlenir** (varsayılan: 6.18 LTS + HDMI yamaları, §27; ekransız: yamasız 6.18 LTS, §24) |
+| initramfs | Asıl sistemi bulup başlatır | **Bu depoda üretilir** (Debian `initramfs-tools`) |
+| Pardus 25 | Masaüstü, programlar | **Bu depodaki betikle Pardus paketlerinden kurulur** |
 
 **Yayın imajları** (ayrıntı §25):
 
 | İmaj | Ne için | Sıkıştırılmış |
 |---|---|---|
-| `t3-gem-o1-pardus-yirmibes-arm64-lite-20261122-own-klts-hdmi.img.xz` | **Masaüstü** (HDMI, Pardus XFCE, GPU), 6.18 LTS + HDMI yamaları | 423 MB |
-| `t3-gem-o1-pardus-yirmibes-arm64-minimal-20261122-own-kmainline.img.xz` | **Ekransız** (SSH/seri konsol), yamasız 6.18 LTS çekirdek | 181 MB |
+| `t3-gem-o1-pardus-yirmibes-arm64-lite-<tarih>-own-klts-hdmi.img.xz` | **Masaüstü** (HDMI, Pardus XFCE, GPU), 6.18 LTS + HDMI yamaları | 423 MB |
+| `t3-gem-o1-pardus-yirmibes-arm64-minimal-<tarih>-own-kmainline.img.xz` | **Ekransız** (SSH/seri konsol), yamasız 6.18 LTS çekirdek | 181 MB |
 
 Giriş: `pardus` / `temppwd` (ilk girişte yeni şifre istenir).
 
@@ -90,15 +89,15 @@ Giriş: `pardus` / `temppwd` (ilk girişte yeni şifre istenir).
 
 ## İçindekiler
 
-1. [Durum tablosu: ne yapıldı, ne zaman](#1-durum-tablosu-ne-yapıldı-ne-zaman)
+1. [Durum tablosu: ne yapıldı](#1-durum-tablosu-ne-yapıldı)
 2. [Neden BeagleY-AI tabanlı?](#2-neden-beagley-ai-tabanlı)
-3. [Kart nasıl açılır: bootloader'ı basitçe anlamak](#3-kart-nasıl-açılır-bootloaderı-basitçe-anlamak)
+3. [Kart nasıl açılır: açılış zinciri](#3-kart-nasıl-açılır-açılış-zinciri)
 4. [Nerede ne var: dizin haritası](#4-nerede-ne-var-dizin-haritası)
 5. [Kaynak kodlar ve sürümler](#5-kaynak-kodlar-ve-sürümler)
 6. [Build ortamının kurulumu](#6-build-ortamının-kurulumu)
-7. [Adım 1: Bootloader](#7-adım-1-bootloader--scripts01-bootloadersh)
-8. [Adım 2: Kernel](#8-adım-2-kernel--scripts02-kernelsh)
-9. [Adım 3: rootfs ve SD imajı](#9-adım-3-rootfs-ve-sd-imajı--scripts03-rootfs-imagesh)
+7. [Adım 1: Bootloader](#7-adım-1-bootloader-scripts01-bootloadersh)
+8. [Adım 2: Kernel](#8-adım-2-kernel-scripts02-kernelsh)
+9. [Adım 3: rootfs ve SD imajı](#9-adım-3-rootfs-ve-sd-imajı-scripts03-rootfs-imagesh)
 10. [İmajın yapısı ve kartın açılışı](#10-imajın-yapısı-ve-kartın-açılışı)
 11. [Tasarım kararları ve gerekçeleri](#11-tasarım-kararları-ve-gerekçeleri)
 12. [Karşılaşılan sorunlar ve çözümleri](#12-karşılaşılan-sorunlar-ve-çözümleri)
@@ -109,49 +108,43 @@ Giriş: `pardus` / `temppwd` (ilk girişte yeni şifre istenir).
 17. [Kart özellikleri (T3 Gemstone O1)](#17-kart-özellikleri-t3-gemstone-o1)
 18. [Sıfırdan rehber: kart nasıl açılır, her parça nerede ve nasıl derlenir](#18-sıfırdan-rehber-kart-nasıl-açılır-her-parça-nerede-ve-nasıl-derlenir) ← **konuya yeni başlayanlar buradan başlasın**
 19. [Hafif sürüm (`lite`): minimal Pardus XFCE](#19-hafif-sürüm-lite-minimal-pardus-xfce)
-20. [Neden Debian'ın hazır kernel'ini kullanamıyoruz? (Kernel kaynağı kararı)](#20-neden-debianın-hazır-kernelini-kullanamıyoruz-kernel-kaynağı-kararı)
+20. [Debian'ın hazır çekirdeği neden kullanılamıyor? (Çekirdek kaynağı kararı)](#20-debianın-hazır-çekirdeği-neden-kullanılamıyor-çekirdek-kaynağı-kararı)
 21. [Debian çekirdeği: 7.2.12 + HDMI yamaları](#21-debian-çekirdeği-7212--hdmi-yamaları)
 22. [Çekirdeği kartta güncellemek (SSH ile, SD kartı yazmadan)](#22-çekirdeği-kartta-güncellemek-ssh-ile-sd-kartı-yazmadan)
 23. [GPU (PowerVR) ve C7x DSP'ler](#23-gpu-powervr-ve-c7x-dspler)
 24. [Mainline çekirdek (yamasız) ve `minimal` sistem](#24-mainline-çekirdek-yamasız-ve-minimal-sistem)
 25. [Yayın imajları ve seçenekler](#25-yayın-imajları-ve-seçenekler)
-26. [Betiklerin düzeni (22 Kasım 2026)](#26-betiklerin-düzeni-22-kasım-2026)
-27. [Masaüstü de LTS'te: 6.18 + HDMI yamaları](#27-masaüstü-de-lts-te-618--hdmi-yamaları-lts-hdmi-deneme)
+26. [Betiklerin düzeni](#26-betiklerin-düzeni)
+27. [Masaüstü de LTS'te: 6.18 + HDMI yamaları](#27-masaüstü-de-ltste-618--hdmi-yamaları-lts-hdmi-deneme)
 28. [İkinci yayın: 7.3.5 çekirdekli imajlar](#28-ikinci-yayın-735-çekirdekli-imajlar-stable-stable-hdmi)
 29. [Debian trixie çekirdeği: 6.12.118](#29-debian-trixie-çekirdeği-612118)
 
 ---
 
-## 1. Durum tablosu: ne yapıldı, ne zaman
+## 1. Durum tablosu: ne yapıldı
 
-| Tarih | İş | Sonuç | Çıktı |
+| Konu | İş | Sonuç | Çıktı |
 |---|---|---|---|
-| 5 Kas | Pardus 25 build ortamı, çapraz derleyiciler, kaynak kodlar | kuruldu | `depo/*` |
-| 5 Kas | Bootloader derlemesi (TF-A, OP-TEE, U-Boot) | derlendi | `out/boot/tiboot3.bin`, `tispl.bin`, `u-boot.img` |
-| 5 Kas | Kernel + modüller + DTB + `.deb` paketleri | derlendi (`6.12.24-t3-gem-o1+`) | `out/kernel/*.deb`, `out/boot/Image`, `*.dtb`, 35 overlay |
-| 6 Kas | Debian 13 imajı | oluştu ama kart açılmadı | `…-debian-trixie-arm64-full-20261106.img` |
-| 7–8 Kas | Pardus 25 imajı | oluştu ama kart açılmadı | `…-pardus-yirmibes-arm64-full-20261108.img` |
-| 8 Kas | Kartın sağlamlık kontrolü: T3'ün kendi imajı | açıldı → sorun imaj hazırlığında | — |
-| 8 Kas | Sorun bulundu: FAT düzeni + `uEnv.txt` (§12 #19, #20). T3'ün bootloader'ıyla Pardus (`-vboot`) | **ilk açılış** | `…-20261108-vboot.img` |
-| 15 Kas | **Kendi bootloader'ımızla** (`-ownbl`) | açıldı | `…-20261115-ownbl.img` |
-| 15 Kas | **Kendi initramfs'imiz** + ilk açılışta bölüm büyütme (`-own`) | açıldı, `/` = 30 GB. Zincirde T3 dosyası kalmadı | `…-arm64-full-20261115-own.img` |
-| 15 Kas | Donanım testleri | çoğu çalışıyor (§13.4) | — |
-| 15 Kas | **Minimal Pardus XFCE** (`lite`) | derlendi (832 paket, 710 MB); kartta 24 sn açılış, 480 MB bellek | `…-arm64-lite-20261115-own.img` |
-| 16 Kas | Debian'ın hazır çekirdeği incelendi | HDMI yok (§20) | — |
-| 16 Kas | **Debian 7.2.12 kaynağı + HDMI yamaları + kart tarifi** ile çekirdek | ilk deneme açılmadı (SD kart gücü gelmedi), ayar düzeltildi → HDMI + Ethernet çalışıyor | `kernels/debian/out/*.deb` |
-| 16–17 Kas | Açılış günlüğündeki (dmesg) hataların temizlenmesi | 1.285 → 671 satır, çökme yok, taint 0 (§21.6) | `7.2.12-1gemstone1` |
-| 17 Kas | Çekirdeği SSH ile kartta güncelleme | BOOT bölümü doldu, betik düzeltildi (§22.5) | `board/gemstone-kernel-update`, `scripts/05-kernel-deploy.sh` |
-| 18 Kas | GPU: sürücü + firmware + Mesa 26; C7x DSP firmware'i | Vulkan çalışıyor, iki DSP açık (§23). Güncellemede kart U-Boot'ta kaldı, betik düzeltildi (§22.5.1) | yamalar 0023–0024 (o zamanki adları 0026–0027), `03` "2c" adımı |
-| 18 Kas | Masaüstü yavaşlığı (Xorg glamor) | `AccelMethod none` ile düzeldi (§23.3) | `20-gemstone-noglamor.conf` |
-| 18 Kas | **Yayın imajı: `lite` + Debian çekirdeği** | derlendi (817 paket, 634 MB); kartta denenmedi (aynı içerik kartta elle kurulup denendi) | `…-lite-20261118-own-kdebian.img.xz` |
-| 21 Kas | **Yamasız mainline 7.3.5 çekirdeği** | derlendi (Image 28 MB, 852 modül); kartta henüz denenmedi | `kernels/mainline/out/` |
-| 21 Kas | **Yayın imajı: `minimal` + mainline** | derlendi (285 paket, 195 MB); kartta henüz denenmedi | `…-minimal-20261121-own-kmainline.img.xz` |
-| 22 Kas | `minimal` + mainline 7.3.5 imajı kartta | **açıldı** | — |
-| 22 Kas | **Mainline seçeneği 6.18 LTS'e geçti** (destek Aralık 2028'e kadar); 7.3.5 kaldırıldı | derlendi (Image 26 MB, 771 modül), ekransız imaj yeniden üretildi (188 MB); **kartta açıldı, GPU çalışıyor** | `…-minimal-20261122-own-kmainline.img.xz` |
-| 22 Kas | **Masaüstü de 6.18 LTS'te**: HDMI yamaları 6.18'e taşındı (§27); imajlardan derleyici ve kullanılmayan firmware çıkarıldı; HDMI ses saati ve `playback-only` düzeltildi | kartta HDMI görüntü ve masaüstü; ses sürücüsü hatasız | `…-lite-20261122-own-klts-hdmi.img.xz` |
-| 22 Kas | **İkinci yayın: 7.3.5 çekirdekli imajlar** (§28): HDMI yamaları 7.3'e taşındı (21 yama) | iki çekirdek ve iki imaj derlendi, denetlendi; kartta açıldı (masaüstünde HDMI ve XFCE çalıştı) | `release/2026.11-7.3/` |
-| 22 Kas | **Betiklerin düzenlenmesi** (§26): tek komut `build.sh`, tek kart tanımı `board/dts/`, sürümler `versions.env`'de, yayın betiği `06`, `04` `.xz` yazıyor; eski imajlar ve denemeler temizlendi (21 GB) | iki DTB eskisiyle aynı; yayın imajları yeni betiklerle yeniden üretildi | `release/2026.11/` |
-| 24–25 Kas | **Pardus 25'in kendi çekirdeği: Debian trixie 6.12.118** (§29): Debian kaynağı ve ayarı; ekran/GPU sürücüleri 6.18'den taşındı (14 yama) | iki çekirdek ve iki imaj derlendi; **masaüstü kartta açıldı**; ekransız kartta denenmedi | `…-20261125-own-ktrixie(-hdmi).img.xz` |
+| Derleme ortamı | Pardus 25 derleme makinesi, çapraz derleyiciler, kaynak kodlar | kuruldu | depo kökü |
+| Bootloader | TF-A, OP-TEE, U-Boot derlemesi | derlendi | `out/boot/tiboot3.bin`, `tispl.bin`, `u-boot.img` |
+| T3 çekirdeği | Kernel + modüller + DTB + `.deb` paketleri | derlendi (`6.12.24-t3-gem-o1+`) | `out/kernel/*.deb`, `out/boot/Image`, `*.dtb`, 35 overlay |
+| İlk imajlar | Debian 13 ve Pardus 25 imajları | oluştu ama kart açılmadı; T3'ün kendi imajı açıldı → sorun imaj hazırlığında | — |
+| Açılış sorunu | FAT düzeni + `uEnv.txt` (§12 #19, #20); T3'ün bootloader'ıyla Pardus (`-vboot`) | **ilk açılış** | `…-vboot.img` |
+| Açılış zinciri kaynaktan | Kaynaktan derlenen bootloader (`-ownbl`), ardından Debian `initramfs-tools` ile initramfs ve ilk açılışta bölüm büyütme (`-own`) | açıldı, `/` = 30 GB; zincirde T3 dosyası kalmadı | `…-own.img` |
+| Donanım testleri | Ethernet, Wi-Fi, BT, USB, PCIe, eMMC, sensörler, CAN, OP-TEE | çoğu çalışıyor (§13.4) | — |
+| Sade masaüstü | **Minimal Pardus XFCE** (`lite`) | ilk sürüm 832 paket, 710 MB; kartta 24 sn açılış, 480 MB bellek | `…-lite-…-own.img` |
+| Debian'ın hazır çekirdeği | İncelendi | HDMI yok (§20) | — |
+| Debian 7.2.12 çekirdeği | **Debian kaynağı + HDMI yamaları + kart tarifi** | ilk deneme açılmadı (SD kart gücü gelmedi), ayar düzeltildi → HDMI + Ethernet çalışıyor | `kernels/debian/out/*.deb` |
+| dmesg temizliği | Açılış günlüğündeki hataların giderilmesi | 1.285 → 671 satır, çökme yok, taint 0 (§21.6) | `7.2.12-1gemstone1` |
+| Kartta güncelleme | Çekirdeği SSH ile kartta güncelleme | BOOT bölümü doldu ve kart bir kez U-Boot'ta kaldı; iki sorun da betikte düzeltildi (§22.5, §22.5.1) | `board/gemstone-kernel-update`, `scripts/05-kernel-deploy.sh` |
+| GPU ve DSP | Sürücü + firmware + Mesa 26; C7x DSP firmware'i | Vulkan çalışıyor, iki DSP açık (§23) | Debian serisinde yamalar 0023–0024, `03` "2c" adımı |
+| Masaüstü hızı | Xorg glamor yavaşlığı | `AccelMethod none` ile düzeldi (§23.3) | `20-gemstone-noglamor.conf` |
+| Yamasız çekirdek | Önce kernel.org 7.3.5, sonra **6.18 LTS** (destek Aralık 2028'e kadar) | 6.18: Image 26 MB, 771 modül; **kartta açıldı, GPU çalışıyor** | `kernels/mainline/out/` |
+| Ekransız imaj | `minimal` + yamasız 6.18 LTS | 285 paket, 181 MB; kartta açıldı | `…-minimal-…-own-kmainline.img.xz` |
+| Masaüstü 6.18 LTS'te | HDMI yamaları 6.18'e taşındı (§27); imajlardan derleyici ve kullanılmayan firmware çıkarıldı; HDMI ses saati ve `playback-only` düzeltildi | kartta HDMI görüntü ve masaüstü; ses sürücüsü hatasız | `…-lite-…-own-klts-hdmi.img.xz` |
+| İkinci yayın: 7.3.5 | HDMI yamaları 7.3'e taşındı (21 yama, §28) | iki çekirdek ve iki imaj derlendi, denetlendi; kartta açıldı (masaüstünde HDMI ve XFCE çalıştı) | `release/2026.11-7.3/` |
+| Betiklerin düzeni | Tek komut `build.sh`, tek kart tanımı `board/dts/`, sürümler `versions.env`'de, yayın betiği `06`, `04` `.xz` yazıyor (§26) | iki DTB eskisiyle aynı; yayın imajları yeni betiklerle yeniden üretildi | `release/2026.11/` |
+| Üçüncü yayın: Debian trixie 6.12.118 | Pardus 25'in kendi çekirdeği: Debian kaynağı ve ayarı; ekran/GPU sürücüleri 6.18'den taşındı (14 yama, §29) | iki çekirdek ve iki imaj derlendi; **masaüstü kartta açıldı, iki ayrı derlemede sorun görülmedi**; ekransız kartta denenmedi | `…-own-ktrixie(-hdmi).img.xz` |
 
 Tüm süreç tek komutla tekrarlanabilir: `./build.sh desktop` ya da `./build.sh headless` (§26).
 Adım betikleri (`scripts/00`–`06`, `kernels/*/build.sh`) tek tek de çalışır ve kaldığı yerden
@@ -188,38 +181,40 @@ Kısacası **yöntem BeagleY-AI'den, karta özel dosyalar T3'ün depolarından**
 
 ---
 
-## 3. Kart nasıl açılır: bootloader'ı basitçe anlamak
+## 3. Kart nasıl açılır: açılış zinciri
 
-### 3.1 Önce bir benzetme
+### 3.1 Genel bakış
 
-Bir PC'de güç düğmesine basınca **BIOS** çalışır, diskteki **GRUB**'u bulur, GRUB da işletim
-sistemini başlatır. Bu karttaki fikir aynı, yalnızca daha fazla basamak var.
-
-Neden fazla basamak? Güç verildiği anda kartın 4 GB'lık belleği (RAM) **henüz çalışmıyor**. Onu
-çalıştırabilmek için bile önce küçük bir programın çalışması gerekiyor. Bu yüzden açılış, her biri
-bir sonrakinin işini mümkün kılan küçük adımlardan oluşan bir **bayrak yarışı** gibi:
+PC'de güç verilince UEFI/BIOS çalışır, diskteki GRUB'u yükler, GRUB da çekirdeği başlatır. AM67A'da
+aynı iş daha fazla aşamada yapılır. Nedeni şu: güç verildiği anda DDR bellek henüz başlatılmamıştır.
+ROM, yalnızca SoC'nin içindeki küçük SRAM'e sığan bir programı yükleyebilir. Her aşama, bir sonraki
+aşamanın ihtiyaç duyduğu donanımı (bellek, saatler, güvenlik katmanı, depolama ve ağ sürücüleri)
+hazırlar ve onu yükler.
 
 ```
-  Güç   →   ① ROM   →   ② tiboot3.bin   →   ③ tispl.bin   →   ④ u-boot.img   →   ⑤ Linux   →   ⑥ Pardus
-           (yongada)    "belleği aç"        "güvenliği kur"     "Linux'u bul"     (çekirdek)    (masaüstü)
+  Güç → ① ROM → ② tiboot3.bin → ③ tispl.bin → ④ u-boot.img → ⑤ Linux → ⑥ Pardus
+        (SoC)   (R5F: DDR,      (A53: TF-A,    (Image, DTB,    (çekirdek) (systemd,
+                 saat, güç)      OP-TEE, DM)    initramfs)                 masaüstü)
 ```
 
-**Bootloader** = ②, ③ ve ④. SD kartın küçük `BOOT` bölümünde üç ayrı dosya olarak durur.
+**Bootloader** = ②, ③ ve ④. SD kartın `BOOT` bölümünde üç ayrı dosya olarak durur.
 
-### 3.2 Her koşucu ne yapıyor?
+### 3.2 Aşamalar
 
-| # | Kim | Ne yapar (basitçe) | Benzetme |
-|---|---|---|---|
-| ① | **ROM** (yonganın içinde) | Kartın üzerindeki anahtarlara bakar, SD kartı açar, `BOOT` bölümünden `tiboot3.bin`'i okur | PC'nin BIOS'u |
-| ② | **tiboot3.bin** | Küçük yardımcı işlemcide (R5F) çalışır. **Belleği (RAM) çalıştırır**, saatleri ve güç hatlarını ayarlar. İçinde TI'ın güvenlik firmware'i de var | Binanın elektriğini ve suyunu açan görevli |
-| ③ | **tispl.bin** | Ana işlemcide (4 × A53) çalışır. **Güvenlik katmanlarını** kurar: TF-A (kapı bekçisi), OP-TEE (gizli kasa, §18.3) ve güç yönetimi (DM) | Güvenlik sistemini ve kasayı kuran görevli |
-| ④ | **u-boot.img** | Artık her şey hazır: SD kartı, dosyaları, Ethernet'i tanır. `uEnv.txt`'deki ayarlarımızı okur, Linux'u belleğe yükler ve başlatır | PC'deki GRUB |
-| ⑤ | **Linux** (`Image` + `.dtb` + initramfs) | Donanımı tanır, asıl sistemi (SD kartın büyük bölümü) bulup bağlar | — |
-| ⑥ | **Pardus** | Servisler, ağ, giriş ekranı, XFCE masaüstü | — |
+| # | Bileşen | Çalıştığı yer | Görevi | PC'deki karşılığı |
+|---|---|---|---|---|
+| ① | **ROM** | SoC içinde, değiştirilemez | Boot modu anahtarlarına göre SD kartı seçer, `BOOT` bölümündeki `tiboot3.bin`'i SRAM'e yükler | UEFI/BIOS |
+| ② | **tiboot3.bin** | R5F (32-bit yardımcı çekirdek) | DDR denetleyicisini başlatır, saatleri ve güç hatlarını ayarlar; TI'ın güvenlik firmware'ini (TIFS) yükler | — |
+| ③ | **tispl.bin** | A53 (64-bit ana çekirdekler) | TF-A'yı (EL3'te çalışan güvenlik izleyicisi), OP-TEE'yi (güvenli dünyadaki işletim sistemi, §18.3) ve DM firmware'ini (R5F'te güç ve saat isteklerini karşılar) başlatır, ardından U-Boot'u yükler | — |
+| ④ | **u-boot.img** | A53 | SD kart, FAT ve Ethernet sürücüleriyle çalışır; `uEnv.txt`'yi okur, `Image`, DTB ve initramfs'i belleğe yükleyip `booti` ile çekirdeği başlatır | GRUB |
+| ⑤ | **Linux** (`Image` + `.dtb` + initramfs) | A53 | Donanımı DTB'ye göre tanır; initramfs kök bölümü (p2, btrfs) bağlayıp ona geçer | — |
+| ⑥ | **Pardus** | A53 | systemd servisleri, ağ, LightDM ve XFCE masaüstü | — |
 
-**Bir koşucu düşerse yarış orada biter.** Bu yüzden kart açılmadığında önce "hangi koşucuya kadar
-gelindi?" sorusu sorulur. Seri kablomuz olmadığı için bunu Ethernet üzerinden anlıyoruz: ④ U-Boot
-ayarlarımızı okuyunca bilgisayara bir "buradayım" sinyali gönderiyor (§13.2.1).
+Bir aşama başarısız olursa açılış orada durur ve sonraki aşamalar hiç çalışmaz. Bu yüzden kart
+açılmadığında ilk iş, açılışın hangi aşamada durduğunu bulmaktır. Bunun en doğrudan yolu seri
+konsoldur (§13.2). Seri konsol yoksa Ethernet kullanılır: U-Boot `uEnv.txt`'yi okuduğunda
+`10.42.0.11` adresine ping atar. Bilgisayarda Wireshark bu ARP isteğini gösteriyorsa açılış en az
+④'e kadar gelmiştir (§13.2.1).
 
 ### 3.3 Neden üç ayrı dosya?
 
@@ -234,7 +229,7 @@ ayarlarımızı okuyunca bilgisayara bir "buradayım" sinyali gönderiyor (§13.
 Üçünü de **tek bir betik** üretiyor: `scripts/01-bootloader.sh` (~3 dakika, §7). Kaynaklar: T3'ün
 U-Boot'u (`github.com/t3gemstone/u-boot`), TF-A, OP-TEE ve TI'ın firmware deposu (§5).
 
-### 3.4 `uEnv.txt`: bootloader'a verdiğimiz talimat
+### 3.4 `uEnv.txt`: bootloader'a verilen talimat
 
 `BOOT` bölümündeki `uEnv.txt` düz bir metin dosyası; herhangi bir metin düzenleyiciyle açılıp
 değiştirilebilir. U-Boot açılırken onu okur. İçinde şunlar var:
@@ -246,24 +241,24 @@ değiştirilebilir. U-Boot açılırken onu okur. İçinde şunlar var:
 | `args_mmc=…` | Linux'un asıl sistemi nerede bulacağı: SD kartın 2. bölümü, btrfs |
 | `boot_mmc=…` | Hangi dosyaları yükleyip Linux'u başlatacağı: `Image`, `.dtb`, initramfs |
 
-**Öğrendiğimiz ders (§12 #19):** T3'ün U-Boot'u, çoğu kartta kullanılan `uenvcmd` satırını okuduktan
-hemen sonra siliyor. Bu yüzden ilk kartlarımız açılmadı. Doğru yol `args_mmc` ve `boot_mmc`
+**Çıkarılan ders (§12 #19):** T3'ün U-Boot'u, çoğu kartta kullanılan `uenvcmd` satırını okuduktan
+hemen sonra siliyor. İlk imajların açılmamasının bir nedeni buydu. Doğru yol `args_mmc` ve `boot_mmc`
 satırlarını yeniden tanımlamak.
 
-### 3.5 Kartı ilk başta neden açamadık?
+### 3.5 Kart ilk başta neden açılmadı?
 
 İki sorun üst üste geldi:
 
 1. **FAT biçimi (asıl sorun, §12 #20):** ① ROM, `BOOT` bölümünü kendi küçük okuyucusuyla okuyor ve
    bu okuyucu yalnızca belirli bir FAT32 düzenini anlıyor (128 MB, 512 baytlık küme, özel disk
-   geometrisi). Standart biçimlendirme ile oluşturduğumuz bölümü okuyamadı. Bu yüzden kartta hiçbir
-   ışık, ekran ya da ağ sinyali yoktu. T3'ün çalışan kartını inceleyip aynı düzeni kopyaladık.
+   geometrisi). Standart biçimlendirmeyle oluşturulan bölümü okuyamadı. Bu yüzden kartta hiçbir
+   ışık, ekran ya da ağ sinyali yoktu. T3'ün çalışan kartı incelenip aynı düzen kopyalandı.
 2. **`uEnv.txt` talimatı (§12 #19):** Yukarıda anlatılan `uenvcmd` sorunu.
 
-İkisi düzelince kart önce T3'ün bootloader'ıyla, sonra **bizim derlediğimiz bootloader'la** açıldı.
-Yani bootloader'ımız baştan beri doğruydu; sorun SD kartın hazırlanışındaydı.
+İkisi düzelince kart önce T3'ün bootloader'ıyla, sonra **kaynaktan derlenen bootloader'la** açıldı.
+Yani derlenen bootloader baştan beri doğruydu; sorun SD kartın hazırlanışındaydı.
 
-### 3.6 Bizim imajımızda zincir (teknik özet)
+### 3.6 Bu imajdaki zincir (teknik özet)
 
 ```
  Güç
@@ -344,7 +339,7 @@ depo/
 ├── build/                       ARA ÇIKTILAR, root (03 betiği)
 │   ├── debian-archive-keyring.gpg   Debian'ın güncel arşiv anahtarlığı (debootstrap için)
 │   ├── rootfs-pardus-yirmibes[-lite|-minimal]/   Pardus kök dosya sistemleri, boyut başına bir tane
-│   ├── rootfs-trixie/           Debian 13 kök dosya sistemi (6 Kasım'dan beri kullanılmıyor, silinebilir)
+│   ├── rootfs-trixie/           Debian 13 kök dosya sistemi (eski, kullanılmıyor, silinebilir)
 │   └── bootfs/                  SD kartın BOOT bölümüne giden dosyaların hazırlandığı yer
 │
 ├── build-chain.sh               (eski) bootloader + kernel'i arka planda sırayla çalıştıran yardımcı; yerini build.sh aldı
@@ -415,6 +410,7 @@ Kaynak kodun tamamı ve her parçada nereye dokunulacağı için bkz. **§16**.
 ```bash
 sudo apt-get update
 sudo apt-get install -y \
+  build-essential ca-certificates wget \
   git make bison flex bc swig \
   libssl-dev libgnutls28-dev uuid-dev libncurses-dev libelf-dev libdw-dev \
   python3-setuptools python3-pyelftools python3-dev python3-cryptography python3-yaml \
@@ -428,6 +424,10 @@ sudo apt-get install -y \
 
 Paketlerin ne işe yaradığı:
 
+- `build-essential`: ana makine için `gcc` ve `libc6-dev`. İndirilen çapraz derleyiciler libc
+  içermez; çekirdeğin ve U-Boot'un derleme sırasında ana makinede çalışan araçları (`fixdep`, `dtc`,
+  `mkimage` vb.) ana makinenin derleyicisiyle derlenir. Temiz bir Pardus kurulumunda yoktur.
+- `ca-certificates`, `wget`: HTTPS üzerinden `git clone` ve derleyici/çekirdek arşivi indirmek.
 - `swig`, `python3-setuptools`, `python3-dev`: U-Boot'un Python libfdt bağlaması. **binman** bunu
   kullanarak tiboot3/tispl imajlarını paketler. İlk elle denemede `setuptools` eksikti ve U-Boot
   derlemesi bu yüzden durmuştu.
@@ -521,7 +521,7 @@ edilir); sonraki imaj üretimleri ~10–20 dakika. **Root yetkisi gerekir** (chr
 Seçenekler komut satırından verilir (`--help`; tam tablo §25.3): `--flavor` (`lite` varsayılan,
 `full`, `minimal`), `--kernel` (`lts-hdmi` varsayılan, `mainline`, `stable-hdmi`, `stable`,
 `trixie-hdmi`, `trixie`, `debian`, `t3`), `--distro`, `--xz N`.
-Bootloader ve initramfs varsayılan olarak bizimdir (`-own`); T3'ün dosyalarıyla karşılaştırma
+Bootloader ve initramfs varsayılan olarak kaynaktan üretilir (`-own`); T3'ün dosyalarıyla karşılaştırma
 için `--vendor-bl` / `--vendor-initrd`. Eski işaret dosyaları (`.flavor`, `.kernel`, `.lite`,
 `.vendor-*`) hâlâ okunur ama komut satırı önce gelir.
 
@@ -532,7 +532,7 @@ için `--vendor-bl` / `--vendor-initrd`. Eski işaret dosyaları (`.flavor`, `.k
 | 2 | Kernel bitene kadar bekler (`out/kernel/release`) | Betik kernel ile paralel başlatılabilir |
 | 3 | Pardus depoları (`yirmibes`, `yirmibes-deb`, `guvenlik`), hostname `gemstone`, `/etc/fstab`, Türkçe yerel ayar | Wi-Fi/BT firmware'i `non-free-firmware` bileşeninde |
 | 4 | Paket kurulumu (chroot içinde): `full`, `lite` ya da `minimal` listesi (§15, §19, §24.3) | — |
-| 5 | Bizim kernel `.deb`'imiz kurulur, `update-initramfs` initramfs'i üretir | Kernel güncellemesi paketle yapılabilsin |
+| 5 | Projede derlenen kernel `.deb` paketi kurulur, `update-initramfs` initramfs'i üretir | Kernel güncellemesi paketle yapılabilsin |
 | 5b ("2c") | Başka çekirdek paketleri ve modül klasörleri silinir (rootfs'te tek çekirdek kalır). GPU ve C7x firmware'i; masaüstlülerde Mesa 26 + `noglamor` ayarı; `lite`/`minimal`'de geliştirme araçları, belgeler ve fazla diller silinir | §23, §19. İşaretler: `.gpu-1`, `.slim-1` |
 | 6 | Kullanıcı `pardus` / `temppwd`; ilk girişte şifre değiştirme zorunlu (`chage -d 0`) | Varsayılan şifre kalıcı kalmasın |
 | 7 | SSH host anahtarları ilk açılışta üretilir (`regen-ssh-keys.service`) | Her kartın kendi anahtarı olsun |
@@ -554,7 +554,7 @@ t3-gem-o1-pardus-yirmibes-arm64-<full|lite>-AAAAGGAA-own.img   (MBR)
 │   ├── tiboot3.bin                          ① ROM'un okuduğu ilk dosya        (01-bootloader.sh)
 │   ├── tispl.bin                            ② TF-A + OP-TEE + SPL + DM        (01-bootloader.sh)
 │   ├── u-boot.img                           ③ U-Boot                          (01-bootloader.sh)
-│   ├── uEnv.txt                             U-Boot'a talimatlarımız (düz metin) (03)
+│   ├── uEnv.txt                             U-Boot'a talimatlar (düz metin)    (03)
 │   ├── Image                                Linux çekirdeği                   (02-kernel.sh)
 │   ├── k3-am67a-t3-gem-o1.dtb               donanım tarifi                    (02-kernel.sh)
 │   ├── overlays/*.dtbo                      isteğe bağlı donanım (kamera, ekran…) (02-kernel.sh)
@@ -572,7 +572,7 @@ açılış komutu sırasıyla şunları yapar:
 
 1. `envboot`: `uEnv.txt`'yi okur, içindeki değişkenleri kendi ayarlarının üzerine yazar.
    (Okuduktan hemen sonra `uenvcmd`'yi siler; bu yüzden o yöntem çalışmaz, §12 #19.)
-2. `bootcmd_mmc` = `run args_mmc; run boot_mmc`. Bu iki değişken bizim `uEnv.txt`'mizde yeniden
+2. `bootcmd_mmc` = `run args_mmc; run boot_mmc`. Bu iki değişken imajın `uEnv.txt`'sinde yeniden
    tanımlı:
    - `args_mmc`: Ethernet'e "buradayım" sinyali (`ping 10.42.0.11`), sonra Linux komut satırı:
      `root=/dev/mmcblk1p2 rootfstype=btrfs rootwait …`
@@ -592,12 +592,12 @@ args_mmc=echo uEnv: beacon to 10.42.0.11; ping 10.42.0.11; setenv bootargs conso
 boot_mmc=run get_kern_mmc; run get_fdt_mmc; run get_initrd_mmc; booti ${loadaddr} ${initrdaddr}:${filesize} ${fdtaddr}; echo booti failed; ping 10.42.0.99
 ```
 
-`firstboot`, `bootpart`, `init_fatal_sh` T3 initramfs'i içindir; bizim initramfs'imiz bunları
+`firstboot`, `bootpart`, `init_fatal_sh` T3 initramfs'i içindir; Debian `initramfs-tools` bunları
 yok sayar (bölümü `gemstone-growroot` servisi büyütür). `full` sürümde `quiet loglevel=3` yoktur.
 
 **Overlay (kamera, DSI ekran, PWM, SPI, ek UART) kullanımı:** `uEnv.txt`'de `overlays=` satırına
 dosya adlarını yazın ve `boot_mmc` satırına `run get_fdt_mmc;` sonrasına `run get_overlays;` ekleyin
-(T3'ün kendi `boot_mmc`'sinde bu adım vardır, bizimkinde şimdilik yok). Örnek:
+(T3'ün kendi `boot_mmc`'sinde bu adım vardır, bu imajınkinde şimdilik yok). Örnek:
 
 ```
 overlays=k3-am67a-t3-gem-o1-csi0-imx219.dtbo
@@ -610,9 +610,9 @@ T3'ün resmi `gemstone-desktop-v2026.1` imajı karta yazılınca kart sorunsuz a
 o kartın BOOT bölümü incelenerek yukarıdaki düzen bulundu (dosyalar `vendor-boot/`;
 Wi-Fi ve şifre bilgisi içeren `config.ini` kopyalanmadı).
 
-| | T3 resmi imajı | Bizim imajımız (`-own`) |
+| | T3 resmi imajı | Bu imaj (`-own`) |
 |---|---|---|
-| U-Boot | 2025.04-rc3-00025-gb8410d78120e | Aynı commit, kendimiz derledik |
+| U-Boot | 2025.04-rc3-00025-gb8410d78120e | Aynı commit, kaynaktan derlendi |
 | `tispl.bin` | TF-A v2.13.0, OP-TEE 693 KiB (1,2 MB) | TF-A v2.12.4 (lts), OP-TEE 4.6.0 (980 KB) |
 | initramfs | T3'ün BusyBox initramfs'i (Yocto): USB seri, ilk açılışta bölüm büyütme | Debian `initramfs-tools` + `gemstone-growroot` servisi |
 | Kernel | `6.12.24-ti`, PREEMPT_RT | `6.12.24-t3-gem-o1+`, aynı kaynak, PREEMPT_RT |
@@ -620,15 +620,15 @@ Wi-Fi ve şifre bilgisi içeren `config.ini` kopyalanmadı).
 | `uEnv.txt` yöntemi | `args_mmc` + `boot_mmc` | Aynı yöntem |
 
 Hata ayıklama sırasında parçaları tek tek değiştirmek için ara imaj türleri kullanıldı
-(`-vboot`: T3 bootloader + T3 initramfs, `-ownbl`: bizim bootloader + T3 initramfs, `-own`: hepsi
-bizim). Üçü de kartta açıldı; önerilen `-own` (§18.5).
+(`-vboot`: T3 bootloader + T3 initramfs, `-ownbl`: kaynaktan derlenen bootloader + T3 initramfs,
+`-own`: hepsi kaynaktan). Üçü de kartta açıldı; önerilen `-own` (§18.5).
 ---
 
 ## 11. Tasarım kararları ve gerekçeleri
 
 | Karar | Alternatif | Neden bu seçildi |
 |---|---|---|
-| T3'ün U-Boot/Linux fork'ları | BeagleY-AI depolarını alıp Gemstone desteğini kendimiz eklemek | Kart desteği (DDR ayarları, pinmux, DTS, defconfig) T3 tarafından zaten yazılmış ve bakımı yapılıyor. Kendimiz yazsak DDR ayarı gibi riskli işleri tekrar etmiş olurduk. |
+| T3'ün U-Boot/Linux fork'ları | BeagleY-AI depolarını alıp Gemstone desteğini sıfırdan eklemek | Kart desteği (DDR ayarları, pinmux, DTS, defconfig) T3 tarafından zaten yazılmış ve bakımı yapılıyor. Yeniden yazmak, DDR ayarı gibi riskli işleri tekrarlamak olurdu. |
 | kernel.org GCC 11.5 (nolibc) | Dağıtımın `gcc-aarch64-linux-gnu` paketi | BeagleY-AI build betikleriyle birebir aynı derleyici. Host dağıtımından bağımsız ve tekrarlanabilir. |
 | Debian 13 trixie | Debian 12 bookworm | Güncel kararlı sürüm, daha yeni Mesa/GStreamer/XFCE. `SUITE=bookworm` ile değiştirilebilir. |
 | Kernel `.deb` paketi olarak | Dosyaları elle kopyalamak | Modüller `/lib/modules` altına doğru yerleşir, `dpkg` kayıtlıdır, ileride paketle güncellenebilir. |
@@ -664,8 +664,8 @@ bizim). Üçü de kartta açıldı; önerilen `-own` (§18.5).
 | 16 | **Kart açılmadı, HDMI boş** | T3 U-Boot'u extlinux kullanmıyor; `bootcmd_mmc` `gemstone-image-rd-t3-gem-o1.cpio.gz` arıyor, bulamayınca kernel'e bozuk initrd veriyor. U-Boot'ta görüntü desteği yok, HDMI ancak kernel açılınca gelir (SiI9022 köprüsü, `DRM_TIDSS=y`, `DRM_SII902X=y`) | BOOT bölümüne `uEnv.txt` (extlinux'a yönlendirme) ve initrd'nin vendor adıyla kopyası eklendi (§10). **Kartta henüz doğrulanmadı**; seri konsol çıktısıyla teyit edilmeli |
 | 17 | Pardus: `xfce4 : Depends: xfdesktop4 … but it is not installable` | Pardus `yirmibes` deposunda arch:all `xfdesktop4-data 4.20.1-1pardus2` var, ama arm64 için yalnızca Debian'ın `xfdesktop4 4.20.1-1` paketi var ve tam sürüm eşleşmesi istiyor | `xfdesktop4-data` `yirmibes-deb` sürümüne sabitlendi (`/etc/apt/preferences.d/arm64-xfdesktop`). apt 3'ün yeni çözücüsü başarısız olursa `--solver internal` ile tekrar deneniyor |
 | 18 | Pardus imajında `/etc/os-release` hâlâ "Debian GNU/Linux 13" | Pardus'un `base-files 13.8+pardus25.2.1` paketi yeni bir bağımlılık getiriyor; `apt-get upgrade` yeni paket kurmadığı için onu "kept back" bıraktı | `apt-get full-upgrade` kullanılıyor. Eski betikle kurulmuş rootfs'te betik bunu algılayıp yalnızca bu adımı çalıştırıyor |
-| 19 | `uEnv.txt` düzeltmesi (#16) de işe yaramazdı | T3'ün `importbootenv` komutu `uenvcmd`'yi içeri aldıktan hemen sonra siliyor (`setenv uenvcmd`). Ayrıca kendi `tispl.bin`'imiz (TF-A 2.12.4, OP-TEE) T3'ünkinden farklı | T3'ün çalışan kartı incelendi. `-vboot` imajında T3'ün bootloader'ı, initramfs'i ve `args_mmc`/`boot_mmc` düzeni kullanılıyor (§10.1) |
-| 20 | `-vboot` kartı da hiç açılmadı: ARP yok, LED yok, HDMI yok. Kartta `firstboot=1` değişmemiş, p2 büyümemiş, yani kernele bile gelinmemiş | Bootloader dosyaları T3'ünkiyle birebir aynıydı; farklı olan BOOT bölümünün FAT32 biçimiydi. T3: 128 MiB, küme başına 1 sektör, gizli sektör 0, geometri 16/32. İlk denemede mkfs.vfat varsayılanları kullanılmıştı: 512 MiB, 8 sektör/küme, gizli 2048, 255/63. AM67A ROM'u `tiboot3.bin`'i kendi küçük FAT sürücüsüyle okuyor | `03-rootfs-image.sh` artık T3 düzeniyle yazıyor: `parted … 1MiB 129MiB` ve `mkfs.vfat -F 32 -s 1 -h 0 -g 16/32`. Boot sektörü alanları T3 imajıyla karşılaştırıldı, hepsi aynı. **Kartta doğrulanması bekleniyor** |
+| 19 | `uEnv.txt` düzeltmesi (#16) de işe yaramazdı | T3'ün `importbootenv` komutu `uenvcmd`'yi içeri aldıktan hemen sonra siliyor (`setenv uenvcmd`). Ayrıca kaynaktan derlenen `tispl.bin` (TF-A 2.12.4, OP-TEE) T3'ünkinden farklı | T3'ün çalışan kartı incelendi. `-vboot` imajında T3'ün bootloader'ı, initramfs'i ve `args_mmc`/`boot_mmc` düzeni kullanılıyor (§10.1) |
+| 20 | `-vboot` kartı da hiç açılmadı: ARP yok, LED yok, HDMI yok. Kartta `firstboot=1` değişmemiş, p2 büyümemiş, yani kernele bile gelinmemiş | Bootloader dosyaları T3'ünkiyle birebir aynıydı; farklı olan BOOT bölümünün FAT32 biçimiydi. T3: 128 MiB, küme başına 1 sektör, gizli sektör 0, geometri 16/32. İlk denemede mkfs.vfat varsayılanları kullanılmıştı: 512 MiB, 8 sektör/küme, gizli 2048, 255/63. AM67A ROM'u `tiboot3.bin`'i kendi küçük FAT sürücüsüyle okuyor | `03-rootfs-image.sh` artık T3 düzeniyle yazıyor: `parted … 1MiB 129MiB` ve `mkfs.vfat -F 32 -s 1 -h 0 -g 16/32`. Boot sektörü alanları T3 imajıyla karşılaştırıldı, hepsi aynı. Kartta doğrulandı (§3.5) |
 
 ---
 
@@ -744,7 +744,7 @@ HS-SE kart için `tiboot3-j722s-hs-evm.bin` kullanılmalı.
 | Masaüstü | HDMI/DSI ekran | lightdm giriş ekranı → XFCE |
 | Kamera (overlay ile) | `v4l2-ctl --list-devices` | CSI kamera görünüyor |
 
-### 13.4 Test sonuçları (`-own` imajı, 2026-11-15)
+### 13.4 Test sonuçları (`-own` imajı, T3 6.12 çekirdeği)
 
 Kartta tek komutla toplanan rapor (yalnızca okur, hiçbir ayarı değiştirmez; çıktı `~/kart-rapor.txt`):
 
@@ -791,17 +791,17 @@ BPF object` (kernel'de BPF LSM kapalı), `rtc-ti-k3 … Clock rate 32552`.
 
 ## 14. Açık konular ve sonraki adımlar
 
-1. **Kartta ayrıntılı test:** 2026-11-15 temel test yapıldı, sonuçlar §13.4. Kalanlar: Wi-Fi'ye
+1. **Kartta ayrıntılı test:** Temel test yapıldı, sonuçlar §13.4. Kalanlar: Wi-Fi'ye
    bağlanma, BT eşleştirme, USB 3 hızı, M.2 SSD, kamera/DSI overlay'leri, IMU/barometre okuma,
    C7x/R5F firmware'leri, RTC saati.
 2. **Kök bölümü büyütme:** `-vboot` imajında T3 initramfs'i ilk açılışta (`firstboot=1`) bunu yapıyor.
-3. **Bootloader'ı tamamen kendimiz derlemek:** **2026-11-15 tamamlandı.** `-ownbl` imajı
-   (`out/…-20261115-ownbl.img`, sha256 `b65695ea…`) kendi `tiboot3.bin`, `tispl.bin` ve
-   `u-boot.img` dosyalarımızla (`01-bootloader.sh`) kartta giriş ekranına kadar açıldı. Yani asıl
+3. **Bootloader'ı tamamen kaynaktan derlemek:** **Tamamlandı.** `-ownbl` imajı
+   (`out/…-ownbl.img`, sha256 `b65695ea…`) kaynaktan derlenen `tiboot3.bin`, `tispl.bin` ve
+   `u-boot.img` dosyalarıyla (`01-bootloader.sh`) kartta giriş ekranına kadar açıldı. Yani asıl
    sorun bootloader değil, FAT düzeni ve `uenvcmd` idi (§12 #19, #20). Üretmek için:
    `touch .own-bl && sudo ./go-pardus` (sudo ortam değişkenlerini sildiği için
    `OWN_BL=1` yerine işaret dosyası; derlemeden sonra `rm .own-bl`).
-   Aynı gün initramfs de bizimkiyle (Debian `initramfs-tools`) değiştirildi; ilk açılıştaki
+   Ardından initramfs de Debian `initramfs-tools` ile üretilene geçirildi; ilk açılıştaki
    bölüm büyütmeyi `gemstone-growroot.service` yapıyor. **`-own` imajı kartta açıldı.**
    `vendor-boot/` artık yalnızca `03`'ün `uEnv.txt` düzenini seçmesi için bir işaret olarak
    aranıyor (`tispl.bin` varlığı); içindeki dosyalar `-own` imajına girmiyor. Temizlik işi:
@@ -812,7 +812,7 @@ BPF object` (kernel'de BPF LSM kapalı), `rtc-ti-k3 … Clock rate 32552`.
 5. **Derleme makinesi performansı:** Sanal makine kullanılıyorsa donanım sanallaştırması açık
    olmalı ve 4–8 vCPU ayrılmalı. Fiziksel bir Linux makinesi en hızlı seçenektir; bellek ve disk
    gereksinimleri §6.1'de listelenir.
-6. **AI hızlandırıcı / GPU:** GPU (Vulkan, Mesa 26) ve C7x DSP'lerin açılması 18 Kasım'da
+6. **AI hızlandırıcı / GPU:** GPU (Vulkan, Mesa 26) ve C7x DSP'lerin açılması
    tamamlandı (§23). Kalan: C7x'te gerçek yapay zekâ firmware'i ve TI'ın kullanıcı alanı
    kitaplıkları (TIDL / EdgeAI; şu an DSP'lerde TI'ın deneme firmware'i çalışıyor), masaüstünün
    GPU ile çizilmesi (§23.3).
@@ -823,14 +823,14 @@ BPF object` (kernel'de BPF LSM kapalı), `rtc-ti-k3 … Clock rate 32552`.
    HDMI ses saatinin (PPM) düzeltilmesi.
 10. **TI çekirdeği seçeneği:** Dört çekirdek seçeneğinden (T3, Debian, mainline, TI) TI'ın resmi
     kaynağı henüz hazırlanmadı (`KERNEL=ti` yeri `03`'te hazır).
-11. **`apt upgrade` ile çekirdek güncellemesi:** Kendi apt depomuz gerekiyor (§22.7). Yeri henüz
+11. **`apt upgrade` ile çekirdek güncellemesi:** Projeye ait bir apt deposu gerekiyor (§22.7). Yeri henüz
     belirlenmedi.
 12. **Ekran koruyucudan sonra görüntü gelmiyor** (Debian çekirdeği, masaüstü): ekran karardıktan
     sonra fare/klavyeyle arka ışık hafifçe canlanıyor ama görüntü gelmiyor. Çekirdek bağlantıyı
     açık gösteriyor, hata yazmıyor. Masaüstü açıkken `xset dpms force off/on` ve
     `xrandr --output … --off/--auto` ile denenmeli. Geçici çözüm: XFCE Güç Yöneticisi'nde ekran
     karartmayı ve DPMS'i kapatmak.
-13. ~~Mainline çekirdek ve `minimal` imaj kartta denenmedi~~ 22 Kasım: 7.3.5 ve 6.18 LTS ile
+13. ~~Mainline çekirdek ve `minimal` imaj kartta denenmedi~~ 7.3.5 ve 6.18 LTS ile
     kartta açıldı (§24.5). Kalan: ekransız imajda Wi-Fi bağlantısı, BT, CAN ve sensörlerin ayrıca
     denenmesi; `KASLR` için U-Boot'un çekirdeğe tohum vermesi.
 14. **Mainline'a geçiş takibi:** HDMI yamaları ana Linux'a girince `debian` ve `mainline`
@@ -876,7 +876,7 @@ aynı kalır, yalnızca kök dosya sistemi değişir:
 >   PackageKit kitaplıkları, `gnome-system-tools`. TSV'nin `not` sütununda Pardus sürümüyle birlikte işaretli.
 > - Bu yüzden Pardus'un amd64'e özel küçük yamaları (ör. masaüstü varsayılanları) arm64'te bulunmayabilir.
 
-**Kurulu paketler** (rootfs 8 Kasım 2026, tam liste: [`pardus-yirmibes-paketler.tsv`](pardus-yirmibes-paketler.tsv), README ile aynı klasörde;
+**Kurulu paketler** (ilk `full` rootfs, tam liste: [`pardus-yirmibes-paketler.tsv`](pardus-yirmibes-paketler.tsv), README ile aynı klasörde;
 sütunlar: paket, sürüm, mimari, depo, not):
 
 | Depo | Paket | Not |
@@ -884,7 +884,7 @@ sütunlar: paket, sürüm, mimari, depo, not):
 | `http://depo.pardus.org.tr/pardus` `yirmibes` | 33 | Pardus'a özel paketlerin hepsi `all` (mimariden bağımsız: betik, tema, Python araçları). Örnekler: `base-files 13.8+pardus25.2.1` (sürüm 25.2), `pardus-xfce-desktop 2025.0.1`, `pardus-lightdm-greeter 0.4.16`, `pardus-software 1.0.7`, `pardus-update 0.7.0` |
 | `http://depo.pardus.org.tr/pardus` `yirmibes-deb` | 1527 | Debian 13'ün arm64 ikilileri, Pardus aynasından |
 | `http://depo.pardus.org.tr/guvenlik` `yirmibes-deb` | 225 | Güvenlik güncellemeleri (ör. `firefox-esr 153.6.0esr`, `libreoffice-core 25.2.3`, `xserver-xorg-core 21.1.16`, `apt 3.0.4`) |
-| Bizim derleme | 1 | `linux-image-6.12.24-t3-gem-o1+ 1gemstone` (arm64) |
+| Projede derlenen | 1 | `linux-image-6.12.24-t3-gem-o1+ 1gemstone` (arm64) |
 
 Toplam 1786 paket: 1398 `arm64`, 388 `all`. **arm64 için derlenmiş her ikili Debian 13'ten**
 geliyor; Pardus'un katkısı mimariden bağımsız paketler. Bu yüzden Pardus x86 dışında da
@@ -971,7 +971,7 @@ sudo apt update && apt source xfce4-panel
 
 ### 16.3 Ne değiştirmek istiyorum → nereye dokunurum → neyi yeniden çalıştırırım
 
-Satır yerine bölüm başlıklarını veriyorum, satır numaraları değişebilir. Betiklerdeki
+Satır numarası yerine bölüm başlıkları verilir; satır numaraları değişebilir. Betiklerdeki
 `# ---------- …` başlıklarıyla bulunur.
 
 | Değişiklik | Dokunulacak yer | Sonra çalıştır |
@@ -998,7 +998,7 @@ Satır yerine bölüm başlıklarını veriyorum, satır numaraları değişebil
 | **İmaj boyutu** | `03` başı: `IMG_SIZE` (T3 initramfs ilk açılışta kök bölümü SD kartın kalanına büyütür) | `03`, `04` |
 | **Bölüm düzeni / FAT biçimi** | `03`, "4. disk image": `parted …` ve `mkfs.vfat -F 32 -s 1 -h 0 -g 16/32`. **Değiştirmeyin:** ROM yalnızca bu biçimde açtı (§12 #20) | — |
 | **İlk açılışta büyütmeyi kapatma** | `03` `-vboot` `uEnv.txt`: `firstboot=0` | `03`, `04` |
-| **Bootloader / initramfs seçimi** | Varsayılan zaten bizimki (`-own`). T3'ün dosyalarıyla karşılaştırma: `sudo ./go-pardus --vendor-bl` ve/veya `--vendor-initrd` (`vendor-boot/` gerekir; §18.5) | `01` (gerekirse), `03`, `04` |
+| **Bootloader / initramfs seçimi** | Varsayılan zaten kaynaktan derlenen zincir (`-own`). T3'ün dosyalarıyla karşılaştırma: `sudo ./go-pardus --vendor-bl` ve/veya `--vendor-initrd` (`vendor-boot/` gerekir; §18.5) | `01` (gerekirse), `03`, `04` |
 | **U-Boot varsayılan açılış komutları** | `u-boot/board/t3/t3-gem-o1/t3-gem-o1.env` | `01`, `03` (`VENDOR_BOOT=` ile), `04` |
 | **DDR / PMIC / güç yapılandırması** (yalnız yeni kart revizyonu için) | `u-boot/arch/arm/dts/k3-am67a-t3-gem-o1-ddr-lp4.dtsi`, `u-boot/board/t3/t3-gem-o1/*.yaml` | `01`, `03`, `04` |
 | **TF-A / OP-TEE sürümü** | `versions.env` → `TFA`, `OPTEE` (adres, etiket, commit); derleme bayrakları `01` [1/4], [2/4] | `00`, `01`, `03`, `04` |
@@ -1032,12 +1032,12 @@ Ağ ayarı, işaret servisi, boot dosyaları ve imaj **her çalıştırmada** ba
 
 ## 17. Kart özellikleri (T3 Gemstone O1)
 
-✓ = bu projede kendi derlememizde, DTS'te ya da kartta gördük. İşaretsiz satırlar kart
+✓ = bu projenin derlemesinde, DTS'te ya da kartta görüldü. İşaretsiz satırlar kart
 belgelerinden alındı (kaynaklar bölüm sonunda) ve henüz doğrulanmadı.
 
 ### 17.1 İşlemci (TI AM67A / J722S)
 
-| Birim | Özellik | Bizim imajda durum |
+| Birim | Özellik | Bu imajda durum |
 |---|---|---|
 | Ana işlemci | 4 × ARM Cortex-A53, 64-bit, 1,4 GHz | Linux burada çalışıyor ✓ |
 | Gerçek zamanlı çekirdekler | 2 × ARM Cortex-R5F, 800 MHz | Kullanılmıyor (NuttX/Zephyr için) |
@@ -1048,7 +1048,7 @@ belgelerinden alındı (kaynaklar bölüm sonunda) ve henüz doğrulanmadı.
 
 ### 17.2 Bellek ve depolama
 
-| Birim | Özellik | Bizim imajda durum |
+| Birim | Özellik | Bu imajda durum |
 |---|---|---|
 | RAM | 4 GB LPDDR4 | |
 | eMMC | 32 GB, kart üzerinde | Kullanılmıyor (§14) |
@@ -1058,7 +1058,7 @@ belgelerinden alındı (kaynaklar bölüm sonunda) ve henüz doğrulanmadı.
 
 ### 17.3 Ağ ve kablosuz
 
-| Birim | Özellik | Bizim imajda durum |
+| Birim | Özellik | Bu imajda durum |
 |---|---|---|
 | Ethernet | 1 × Gigabit | Çalışıyor: açılış ARP sinyalleri görüldü ✓ |
 | Wi-Fi | Realtek RTL8822CS, SDIO (`sdhci2`) ✓. Belgeler "Wi-Fi 4 (802.11n)" diyor, ama yonga 802.11ac (Wi-Fi 5), 2,4 ve 5 GHz destekler | Sürücü `rtw88_8822cs` ve firmware imajda, test edilecek |
@@ -1067,7 +1067,7 @@ belgelerinden alındı (kaynaklar bölüm sonunda) ve henüz doğrulanmadı.
 
 ### 17.4 Görüntü ve kamera
 
-| Birim | Özellik | Bizim imajda durum |
+| Birim | Özellik | Bu imajda durum |
 |---|---|---|
 | HDMI | 1 × HDMI | Giriş ekranı geliyor ✓ |
 | MIPI CSI/DSI | 2 × 4-hatlı konnektör: kamera ya da DSI ekran | Overlay ile seçilir (`uEnv.txt` → `overlays=`), denenmedi |
@@ -1077,7 +1077,7 @@ belgelerinden alındı (kaynaklar bölüm sonunda) ve henüz doğrulanmadı.
 | Sensör | Ne ölçer | Not |
 |---|---|---|
 | InvenSense ICM-20948 | İvmeölçer, jiroskop, pusula (IMU) | DTS'te var ✓ |
-| Barometre | Hava basıncı | Belgeler hem Bosch BMP390 hem ST LPS22DF diyor. Bizim DTS'te **LPS22DF** var ✓ (kart revizyonuna göre değişebilir) |
+| Barometre | Hava basıncı | Belgeler hem Bosch BMP390 hem ST LPS22DF diyor. Bu projenin DTS'inde **LPS22DF** var ✓ (kart revizyonuna göre değişebilir) |
 | TI HDC2010 | Nem ve sıcaklık | |
 
 ### 17.6 Genişleme ve G/Ç
@@ -1120,11 +1120,11 @@ tekrar etmek yerine sırayla anlatır ve ayrıntı için ilgili bölüme yönlen
 
 ### 18.1 Önce birkaç kavram
 
-| Terim | Basitçe |
+| Terim | Anlamı |
 |---|---|
 | **Kart (board)** | T3 Gemstone O1. Üzerinde TI AM67A işlemcisi (SoC) var. Bilgisayar gibi ama küçük ve ARM tabanlı. |
 | **SoC** | "System on Chip": işlemci çekirdekleri, bellek denetleyicisi, GPU, USB, Ethernet vb. tek bir yongada. AM67A'nın içinde **farklı türde birkaç işlemci** var (A53, R5F, C7x). |
-| **Build makinesi** | Yazılımı derlediğimiz x86_64 Linux bilgisayarı. Kart kendi yazılımını derlemez; her şey derleme makinesinde hazırlanıp karta taşınır. |
+| **Build makinesi** | Yazılımın derlendiği x86_64 Linux bilgisayarı. Kart kendi yazılımını derlemez; her şey derleme makinesinde hazırlanıp karta taşınır. |
 | **Çapraz derleme** | x86 (Intel/AMD) bir makinede, ARM işlemcide çalışacak program üretmek. Bunun için özel derleyici gerekir: `aarch64-linux-gcc` (64-bit ARM) ve `arm-linux-gnueabi-gcc` (32-bit ARM). |
 | **İmaj (.img)** | SD kartın bayt bayt kopyası. Karta "yazmak", bu dosyayı kartın başından itibaren olduğu gibi kopyalamaktır. |
 | **Bölüm (partition)** | SD kart iki parçaya ayrılmış: **p1 `BOOT`** (FAT32, 128 MB, çoğu sistemde görünür) ve **p2 `rootfs`** (btrfs, Pardus'un kendisi). |
@@ -1156,7 +1156,7 @@ Bir aşama bozulursa zincir orada durur. Bu yüzden her aşamada "bozulursa ne g
 | ② | **tiboot3.bin** | R5F (32-bit ARM, gerçek zamanlı çekirdek) | **DDR belleği başlatır** (karta özel ayar!), saatleri ve güç yönetimini kurar. İçinde TI'ın güvenlik firmware'i **TIFS** ve kart ayarları (`*.yaml`) da vardır | `BOOT/tiboot3.bin` | U-Boot (R5 SPL) + TIFS. **Derleme makinesinde `01-bootloader.sh`** derler (§7) | Hiçbir şey olmaz; ① ile aynı belirti |
 | ③ | **tispl.bin** | A53 (64-bit ARM, ana çekirdekler) | Dört parçalı bir paket: **TF-A** (güvenlik izleyicisi), **OP-TEE** (güvenli işletim sistemi, §18.3), **A53 SPL** (sıradakini yükler), **DM firmware** (R5F'e geri dönüp güç ve saat isteklerini karşılar) | `BOOT/tispl.bin` | TF-A + OP-TEE + U-Boot + TI DM. **Derleme makinesinde `01-bootloader.sh`** | Hiçbir şey ya da ARP yok |
 | ④ | **u-boot.img** | A53 | Tam U-Boot: SD kartı, FAT'ı, Ethernet'i tanır. Ortam değişkenlerine (env) göre ne yükleyeceğine karar verir | `BOOT/u-boot.img` | U-Boot (`t3gemstone/u-boot`). **Derleme makinesinde `01-bootloader.sh`** | ARP yok (`uEnv.txt` okunmadı) |
-| ⑤ | **uEnv.txt** | U-Boot'un içinde | Bizim ayarlarımız: kernel komut satırı, IP adresi, açılış işaretleri. `args_mmc` ve `boot_mmc` ile U-Boot'un varsayılanlarını değiştirir | `BOOT/uEnv.txt` (düz metin) | **`03-rootfs-image.sh`** yazar (§10.1) | Wireshark'ta `Who has 10.42.0.11?` görünür ama devam etmez; ya da `Who has 10.42.0.99?` (kernel başlatılamadı) |
+| ⑤ | **uEnv.txt** | U-Boot'un içinde | İmajın ayarları: kernel komut satırı, IP adresi, açılış işaretleri. `args_mmc` ve `boot_mmc` ile U-Boot'un varsayılanlarını değiştirir | `BOOT/uEnv.txt` (düz metin) | **`03-rootfs-image.sh`** yazar (§10.1) | Wireshark'ta `Who has 10.42.0.11?` görünür ama devam etmez; ya da `Who has 10.42.0.99?` (kernel başlatılamadı) |
 | ⑥ | **Kernel + DTB** | A53 | Linux başlar, donanımı DTB'ye göre tanır. HDMI'da Linux logosu (penguen) ve mesajlar çıkar | `BOOT/Image`, `BOOT/k3-am67a-t3-gem-o1.dtb`, `BOOT/overlays/*.dtbo` | Linux (`t3gemstone/linux`). **Derleme makinesinde `02-kernel.sh`** (§8) | `10.42.0.99` ARP'si, ya da logo var ama mesajlar bir yerde durur |
 | ⑦ | **initramfs** | A53, bellekte | Asıl sistemi (p2, btrfs) bulup bağlar ve ona geçer (`switch_root`) | `BOOT/gemstone-image-rd-t3-gem-o1.cpio.gz` (adı T3'ten kalma; U-Boot bu adı arıyor) | `-own`: Debian **initramfs-tools**, `03` içinde chroot'ta `update-initramfs` üretir. `-vboot`/`-ownbl`: T3'ün hazır dosyası (§18.5) | HDMI'da `root ... doesn't exist` ya da `(initramfs)` istemi |
 | ⑧ | **systemd / Pardus** | A53 | Servisler başlar: ağ (sabit IP), SSH, işaret pingi, **ilk açılışta bölüm büyütme** | p2 `rootfs` | Pardus/Debian paketleri; **`03-rootfs-image.sh`** kurar (§9, §15) | 5 saniyelik ping yok, SSH açılmaz |
@@ -1172,12 +1172,12 @@ katmanlarını kurar, U-Boot da artık her şeyi okuyabildiği için büyük ker
 ARM işlemcilerde **TrustZone** adlı bir donanım özelliği var: işlemci aynı anda iki "dünya"
 çalıştırabilir.
 
-- **Normal dünya:** Linux ve tüm programlarımız.
+- **Normal dünya:** Linux ve üzerindeki tüm programlar.
 - **Güvenli dünya:** Linux'un **göremediği ve dokunamadığı** ayrı bir bellek ve çalışma alanı.
 
 **OP-TEE** (Open Portable Trusted Execution Environment), güvenli dünyada çalışan küçük, açık
-kaynaklı bir işletim sistemidir. Telefonlardaki "parmak izini ve kart bilgilerini saklayan güvenli
-bölge" fikrinin aynısı.
+kaynaklı bir işletim sistemidir. Telefonlarda parmak izi ve ödeme bilgilerini saklayan güvenli
+bölgeler de aynı donanım özelliğini kullanır.
 
 **Ne işe yarar:**
 
@@ -1190,10 +1190,9 @@ bölge" fikrinin aynısı.
   açılış.
 
 **Zincirdeki yeri:** OP-TEE, `tispl.bin`'in içinde gelir. **TF-A** (Trusted Firmware-A) iki
-dünya arasındaki kapı bekçisidir: işlemcinin en yetkili seviyesinde (EL3) çalışır ve geçişleri
-yönetir. `01-bootloader.sh` TF-A'yı `SPD=opteed` ile derler; bu, "güvenli tarafta OP-TEE var" demektir.
+dünya arasındaki geçişi yönetir; işlemcinin en yetkili seviyesinde (EL3) çalışır. `01-bootloader.sh` TF-A'yı `SPD=opteed` ile derler; bu, "güvenli tarafta OP-TEE var" demektir.
 
-**Bizim projede:**
+**Bu projede:**
 
 | | |
 |---|---|
@@ -1201,7 +1200,7 @@ yönetir. `01-bootloader.sh` TF-A'yı `SPD=opteed` ile derler; bu, "güvenli tar
 | Derleme | `01-bootloader.sh` adım 2: `make PLATFORM=k3-am62x CFG_ARM64_core=y CFG_WITH_SOFTWARE_PRNG=y` |
 | Çıktı | `build-user/optee/core/tee-pager_v2.bin` (TF-A'nın beklediği biçim) |
 | Karta gidişi | U-Boot A53 derlemesine `TEE=…` ile verilir, binman onu `tispl.bin`'in içine paketler |
-| Şu anki kullanım | Açılış zincirinin zorunlu parçası olarak çalışıyor; Linux tarafında henüz bir TA kullanmıyoruz |
+| Şu anki kullanım | Açılış zincirinin zorunlu parçası olarak çalışıyor; Linux tarafında henüz bir TA kullanılmıyor |
 | Kartta kontrol | `ls /dev/tee*` (Linux'ta OP-TEE sürücüsü açıksa görünür), `dmesg \| grep -i optee` |
 | İleride | Güvenli açılış (yalnızca imzalı yazılım), şifreli depolama, fTPM ile disk şifreleme |
 
@@ -1244,7 +1243,7 @@ JOBS=4 ./scripts/02-kernel.sh 2>&1 | tee out-kernel.log
 | | |
 |---|---|
 | Süre | 45–60 dakika (en uzun adım) |
-| İçeride ne olur | T3'ün kart yapılandırması (`t3_gem_o1_defconfig`) + bizim eklediğimiz birkaç seçenek → kernel, ~2800 modül, DTB ve overlay'ler → Debian paketi (`.deb`) |
+| İçeride ne olur | T3'ün kart yapılandırması (`t3_gem_o1_defconfig`) + `02-kernel.sh`'nin eklediği birkaç seçenek → kernel, ~2800 modül, DTB ve overlay'ler → Debian paketi (`.deb`) |
 | Çıktı | `out/boot/Image`, `out/boot/k3-am67a-t3-gem-o1.dtb`, `out/boot/overlays/*.dtbo`, `out/kernel/linux-image-*.deb` |
 | Değiştirmek için | Sürücü açıp kapatmak: `02-kernel.sh` içindeki `scripts/config` satırları. Donanım tarifi: `linux/arch/arm64/boot/dts/ti/k3-am67a-t3-gem-o1.dts` |
 
@@ -1262,23 +1261,23 @@ sudo ./go-pardus --flavor lite --kernel debian     # günlük: out-pardus.log
 | Çıktı | `out/t3-gem-o1-pardus-yirmibes-arm64-<boyut>-AAAAGGAA-<tür>[-k<çekirdek>].img` (+ `.xz`, `.sha256`) |
 | Başarılı mı? | Günlükte `IMAGE_OK` |
 
-İmaj türü (`<tür>`) hangi parçaların bizim olduğunu söyler. `03`'ün komut satırı seçeneğiyle
+İmaj türü (`<tür>`) hangi parçaların kaynaktan derlendiğini, hangilerinin T3'ten alındığını söyler. `03`'ün komut satırı seçeneğiyle
 seçilir (eski işaret dosyaları da okunur):
 
 | Tür | Bootloader | initramfs | Seçmek için | Kartta |
 |---|---|---|---|---|
-| `-own` | **bizim** | **bizim** | (varsayılan) | açıldı (2026-11-15), **önerilen** |
-| `-vbl` | T3'ün | **bizim** | `--vendor-bl` | — |
-| `-vinitrd` | **bizim** | T3'ün | `--vendor-initrd` | — |
-| `-vboot` | T3'ün | T3'ün | `--vendor-bl --vendor-initrd` | açıldı (2026-11-08) |
+| `-own` | **kaynaktan** | **Debian `initramfs-tools`** | (varsayılan) | açıldı, **önerilen** |
+| `-vbl` | T3'ün | **Debian `initramfs-tools`** | `--vendor-bl` | — |
+| `-vinitrd` | **kaynaktan** | T3'ün | `--vendor-initrd` | — |
+| `-vboot` | T3'ün | T3'ün | `--vendor-bl --vendor-initrd` | açıldı |
 
 `-vbl`, `-vinitrd`, `-vboot` yalnızca karşılaştırma içindir ve `vendor-boot/` klasöründe T3'ün
-dosyalarını ister (PROSEDUR §2.1). Kernel, DTB ve Pardus her türde bizimdir. Çekirdek seçimi
+dosyalarını ister (PROSEDUR §2.1). Kernel, DTB ve Pardus her türde bu projede üretilir. Çekirdek seçimi
 ayrıca `--kernel` ile yapılır (`lts-hdmi` → `-klts-hdmi`, §27; `debian` → `-kdebian`, §21;
 `mainline` → `-kmainline`, §24; `stable-hdmi` / `stable` → `-kstable-hdmi` / `-kstable`, §28;
 `trixie-hdmi` / `trixie` → `-ktrixie-hdmi` / `-ktrixie`, §29; `t3` → ek yok).
 
-> Tarihçe: 15 Kasım'a kadar varsayılan T3'ün dosyalarıydı ve bizimkiler `.own-bl`/`.own-initrd`
+> Not: Önceden varsayılan T3'ün dosyalarıydı; kaynaktan derlenenler `.own-bl`/`.own-initrd`
 > işaretleriyle seçiliyordu (imaj adları `-ownbl`, `-owninit`). Bu belgenin eski bölümlerinde ve
 > §1 tablosunda geçen bu adlar o dönemin imajlarıdır; betik artık bu adları üretmez.
 
@@ -1290,7 +1289,7 @@ ayrıca `--kernel` ile yapılır (`lts-hdmi` → `-klts-hdmi`, §27; `debian` �
 | `lite` | **Sade Pardus XFCE**: aynı Pardus paneli, teması ve araçları; ofis/tarayıcı/yazıcı/`xfce4-goodies`/geliştirme araçları yok, pencere efektleri, açılış zamanlayıcıları ve açılış mesajları kapalı. **Hız ve yapay zekâ uygulamaları için** (§19) | (varsayılan) `--flavor lite` | `build/rootfs-pardus-yirmibes-lite` | `…-arm64-lite-…` |
 | `minimal` | **Masaüstü yok**: Pardus tabanı, SSH, NetworkManager, Wi-Fi/BT, Python 3. SSH ya da seri konsolla kullanılır (§24.3) | `--flavor minimal` | `build/rootfs-pardus-yirmibes-minimal` | `…-arm64-minimal-…` |
 
-Örnek, masaüstlü en sade sistem, Debian çekirdeğiyle: `./build.sh desktop`. Ekransız, yamasız
+Örnek, masaüstlü en sade sistem (6.18 LTS + HDMI): `./build.sh desktop`. Ekransız, yamasız
 çekirdekle: `./build.sh headless`. Başka bir birleşim: `./build.sh image --flavor full --kernel t3`.
 
 **E. SD karta yazma**
@@ -1309,19 +1308,19 @@ ibaresini mutlaka kontrol edin.
 açık. Güç verin; belirtilerin anlamı §13.2 ve §18.2 tablosunda. Giriş: `pardus` / `temppwd`
 (ilk girişte yeni şifre istenir), ağdan `ssh pardus@10.42.0.12`.
 
-### 18.6 initramfs: T3'ünki ile bizimki ve Ethernet üzerinden deneme
+### 18.6 initramfs: T3'ünkü ile Debian `initramfs-tools` ve Ethernet üzerinden deneme
 
 **T3'ün initramfs'i ne yapıyor?** (`vendor-boot/gemstone-image-rd-t3-gem-o1.cpio.gz`, Yocto ile
 üretilmiş BusyBox; içindeki betikler `init.d/` altında)
 
-| Betik | İşi | Bizde karşılığı |
+| Betik | İşi | Bu imajdaki karşılığı |
 |---|---|---|
 | `88-usbgadget` | Açılış sırasında USB-C üzerinden geçici bir seri port açar (yalnızca initramfs hata ayıklaması için; `98-gemfinish` kapatır) | Yok. Gerekirse Debian initramfs'in `break=` parametresiyle HDMI'da kabuk alınır |
 | `89-firstboot` | `firstboot=1` ise p2'yi kartın sonuna kadar büyütür, btrfs'i büyütür, `uEnv.txt`'de `firstboot=0` yapar | **`gemstone-growroot.service`** (Pardus açıldıktan sonra, bir kez) |
 | `90-rootfs` | `root=/dev/mmcblk1p2`'yi bağlar | Debian initramfs-tools'un `local` betiği |
 | `99-finish` | `switch_root` ile Pardus'a geçer | initramfs-tools `run-init` |
 
-**Bizim initramfs'imiz:** Debian'ın standart aracı **initramfs-tools**. Kernel `.deb`'i rootfs'e
+**Bu imajın initramfs'i:** Debian'ın standart aracı **initramfs-tools** ile üretilir. Kernel `.deb`'i rootfs'e
 kurulurken `update-initramfs` otomatik çalışır ve `/boot/initrd.img-6.12.24-t3-gem-o1+` dosyasını
 üretir (gzip, ~15 MB). SD kart, MMC ve btrfs sürücüleri kernel'in içine gömülü (`=y`) olduğu için
 initramfs ek modüle ihtiyaç duymaz. `03`, `-own`/`-owninit` imajında bu dosyayı BOOT bölümüne
@@ -1336,8 +1335,8 @@ zaten büyütmüşse hiçbir şey değiştirmez. Kontrol: `systemctl status gems
 #### Ethernet üzerinden hızlı deneme (kartı yeniden yazmadan)
 
 Kartta çalışan bir Pardus varken initramfs'i değiştirmek için SD kartı çıkarmaya gerek yok:
-initramfs BOOT bölümünde duran tek bir dosya. Karttaki Pardus'un `/boot` klasöründe bizim
-initramfs zaten var; yapılacak iş onu BOOT bölümüne kopyalamak.
+initramfs BOOT bölümünde duran tek bir dosya. Karttaki Pardus'un `/boot` klasöründe Debian
+`initramfs-tools` ile üretilmiş initramfs zaten var; yapılacak iş onu BOOT bölümüne kopyalamak.
 
 Kart açıkken, PC Ethernet adresi `10.42.0.11` olacak şekilde bağlanın:
 
@@ -1350,7 +1349,7 @@ Kartta (şifre sorulunca kendi şifrenizi girin):
 ```bash
 cd /boot/firmware                                                    # BOOT bölümü burada bağlı
 sudo cp gemstone-image-rd-t3-gem-o1.cpio.gz t3-initramfs.yedek.cpio.gz   # 1) T3'ün dosyasını yedekle
-sudo cp /boot/initrd.img-$(uname -r) gemstone-image-rd-t3-gem-o1.cpio.gz # 2) bizimkini yerine koy
+sudo cp /boot/initrd.img-$(uname -r) gemstone-image-rd-t3-gem-o1.cpio.gz # 2) Debian initramfs'ini koy
 sha256sum gemstone-image-rd-t3-gem-o1.cpio.gz /boot/initrd.img-$(uname -r) # 3) iki satır aynı olmalı
 sync && sudo reboot                                                  # 4) yeniden başlat
 ```
@@ -1358,7 +1357,7 @@ sync && sudo reboot                                                  # 4) yenide
 Açıldıktan sonra tekrar bağlanıp kontrol:
 
 ```bash
-sha256sum /boot/firmware/gemstone-image-rd-t3-gem-o1.cpio.gz   # hâlâ bizimki mi
+sha256sum /boot/firmware/gemstone-image-rd-t3-gem-o1.cpio.gz   # hâlâ Debian initramfs'i mi
 journalctl -b | grep -i -m3 initramfs                         # açılışta hangi initramfs çalıştı
 cat /proc/cmdline                                             # kernel'e verilen parametreler
 ```
@@ -1386,8 +1385,8 @@ boş bir karta yazılmalıdır (ilk açılışta p2 ~11,9 GB'tan SD kartın kala
 
 ## 19. Hafif sürüm (`lite`): minimal Pardus XFCE
 
-**Amaç:** Görünüş ve kullanım tam Pardus XFCE olsun, ama kart hızlı açılsın ve belleğin çoğu bizim
-uygulamalarımıza (özellikle yapay zekâ) kalsın. (İlk denemede Openbox planlandı; Pardus görünümü
+**Amaç:** Görünüş ve kullanım tam Pardus XFCE olsun, ama kart hızlı açılsın ve belleğin çoğu
+kullanıcı uygulamalarına (özellikle yapay zekâ) kalsın. (İlk denemede Openbox planlandı; Pardus görünümü
 için XFCE'de kalmaya karar verildi.)
 
 **Yöntem:** Pardus'un `pardus-xfce-desktop` meta paketi zorunlu bağımlılık olarak bile ağır şeyler
@@ -1407,9 +1406,9 @@ parçaları **tek tek ve önerilen paketler olmadan** kurar. Panel eklentileri, 
 | Pencere efektleri | xfwm4 compositor açık | **Kapalı** (masaüstü işlemciyle çiziliyor, efektler yavaşlatır; GPU yalnızca Vulkan uygulamalarına açık, §23.3) |
 | Açılışta kapatılanlar | — | `apt-daily`, `apt-daily-upgrade`, `man-db`, `e2scrub_all` zamanlayıcıları, `NetworkManager-wait-online` |
 | Açılış mesajları | HDMI'da kernel mesajları | `quiet loglevel=3` (ekrana yazmak açılışı yavaşlatır). Hata ayıklarken BOOT'taki `uEnv.txt` içinde `optargs` satırından bu iki kelimeyi silin |
-| Geliştirme araçları | gcc, cmake, git, vim, pip, man sayfaları | **Yok** (18 Kasım'dan beri). Gerekirse kartta `sudo apt install build-essential cmake git` |
+| Geliştirme araçları | gcc, cmake, git, vim, pip, man sayfaları | **Yok**. Gerekirse kartta `sudo apt install build-essential cmake git` |
 | Belgeler ve diller | Hepsi | `/usr/share/doc` (lisans dosyaları hariç), man/info sayfaları ve Türkçe/İngilizce dışındaki çeviriler silinir; dpkg sonraki kurulumlarda da bunları yazmaz (`/etc/dpkg/dpkg.cfg.d/01-gemstone-lite`) |
-| Aynı kalanlar | Bizim bootloader/kernel/initramfs, Pardus depoları ve güncellemeleri, Wi-Fi/BT, SSH, sabit IP, ses (PipeWire), Python 3, GStreamer, GPU (Vulkan) ve C7x firmware'i (§23) |
+| Aynı kalanlar | Kaynaktan derlenen bootloader/kernel/initramfs, Pardus depoları ve güncellemeleri, Wi-Fi/BT, SSH, sabit IP, ses (PipeWire), Python 3, GStreamer, GPU (Vulkan) ve C7x firmware'i (§23) |
 
 Eksik bir uygulama gerekirse kartta `sudo apt install <paket>` ile ya da Pardus Yazılım Merkezi'nden
 kurulur; ya da imaja kalıcı eklemek için aşağıdaki listeye yazılır.
@@ -1437,7 +1436,7 @@ kullanılır. Ayrıntı ve ölçümler §24.3.
 | Mesa 26 (Vulkan) | var | var | — (grafik yığını yok; GPU firmware'i var) |
 | Seçmek için | `--flavor full` | (varsayılan) `--flavor lite` | `--flavor minimal` |
 
-(full'ün değerleri 8 Kasım rootfs'inden; lite ve minimal'inki 22 Kasım yayın imajlarından, `xz -6`.)
+(full'ün değerleri ilk `full` rootfs'ten; lite ve minimal'inki `release/2026.11/` imajlarından, `xz -6`.)
 
 **Kartta ölçüm:**
 
@@ -1447,7 +1446,7 @@ systemd-analyze blame | head    # en yavaş 10 servis
 free -h                         # boşta bellek kullanımı
 ```
 
-**Ölçüm sonucu (2026-11-15, `lite-20261115-own` imajı, ilk sürüm):**
+**Ölçüm sonucu (ilk `lite` sürümü, T3 6.12 çekirdeği):**
 
 | | Değer |
 |---|---|
@@ -1462,31 +1461,30 @@ aynı ölçüm `full` imajda yapılmalı.
 
 ---
 
-## 20. Neden Debian'ın hazır kernel'ini kullanamıyoruz? (Kernel kaynağı kararı)
+## 20. Debian'ın hazır çekirdeği neden kullanılamıyor? (Çekirdek kaynağı kararı)
 
 ### 20.1 Kısa cevap
 
 Debian'ın (ve Pardus'un) hazır Linux çekirdeği bu kartta açılır, ama **HDMI'dan görüntü vermez**.
 Nedeni, kartın işlemcisindeki (TI AM67A / J722S) **görüntü biriminin (DSS)** ana Linux'ta henüz
-desteklenmemesi. Bu destek şu an yalnızca işlemcinin üreticisi **TI'ın kendi Linux çekirdeğinde**
-var. Bu yüzden çekirdeği TI'ın kaynağından derlemek zorundayız.
+desteklenmemesi. Bu destek TI'ın kendi Linux çekirdeğinde ve posta listesinde bekleyen yamalarda
+var. Bu yüzden çekirdek, bu yamalar eklenerek kaynaktan derlenir.
 
-> **Güncelleme (16–17 Kasım 2026):** Bu bölüm Debian'ın **hazır paketini** inceler ve oradaki tespit
-> hâlâ geçerli. Sonradan üçüncü bir yol bulduk ve kartta çalıştırdık: **Debian'ın çekirdek
-> kaynağını alıp**, posta listesinde bekleyen HDMI yamalarını üstüne ekleyerek kendimiz derlemek.
-> Görüntü desteği TI'ın çekirdeğine bağlı kalmadan geldi. Ayrıntılar §21'de; seçeneklerin güncel
-> karşılaştırması §20.4'te.
+> **Not:** Bu bölüm Debian'ın **hazır paketini** inceler ve oradaki tespit hâlâ geçerli. Uygulanan
+> çözüm TI'ın çekirdeği değil: Debian ya da kernel.org kaynağının üstüne posta listesindeki HDMI
+> yamaları eklenerek derleme yapılır. Ayrıntılar §21, §27 ve §29'da; seçeneklerin karşılaştırması
+> §20.4'te.
 
 ### 20.2 Amaç neydi?
 
 Projeyi kart üreticisine (T3) bağımlı olmaktan çıkarmak ve mümkün olduğunca **genel** yapmak:
-çekirdeği kendimiz derlemek yerine Debian'ın hazır çekirdeğini kullanmak. Bunun faydaları:
+çekirdeği kaynaktan derlemek yerine Debian'ın hazır çekirdeğini kullanmak. Bunun faydaları:
 
 - Çekirdek güncellemeleri ve güvenlik yamaları `apt upgrade` ile otomatik gelir.
 - 45 dakikalık çekirdek derlemesi ortadan kalkar.
 - Bakımı Debian ekibi yapar.
 
-### 20.3 Ne kontrol ettik?
+### 20.3 Ne kontrol edildi?
 
 **1. Debian'ın çekirdek paketi** (`linux-image-6.12.116+deb13-arm64`, Pardus 25 deposu):
 
@@ -1503,20 +1501,20 @@ Projeyi kart üreticisine (T3) bağımlı olmaktan çıkarmak ve mümkün olduğ
 **2. "Tanımıyor" ne demek?**
 
 Linux açılırken kartın donanım tarifini (device tree) okur. Tarifte her parçanın bir kimlik etiketi
-vardır; kartımızın görüntü biriminin etiketi `ti,am62p-dss`. Çekirdek bu etiketi tanıyan bir
+vardır; bu kartın görüntü biriminin etiketi `ti,am62p-dss`. Çekirdek bu etiketi tanıyan bir
 sürücü arar. Her sürücünün içinde tanıdığı etiketlerin listesi vardır; etiket listede yoksa parça
 hiç çalıştırılmaz.
 
-İki sürücünün listesini kendi dosyalarından (`modinfo`, `strings`) çıkardık:
+İki sürücünün listesi kendi dosyalarından (`modinfo`, `strings`) çıkarıldı:
 
-| Etiket | Debian'ın `tidss` sürücüsü | TI kaynaklı `tidss` (bizim kullandığımız) |
+| Etiket | Debian'ın `tidss` sürücüsü | TI kaynaklı ve yamalı `tidss` (bu projede kullanılan) |
 |---|---|---|
 | `ti,am625-dss`, `ti,am62a7-dss`, `ti,am65x-dss` | var | var |
 | `ti,j721e-dss`, `ti,k2g-dss` | var | var |
 | `ti,am62l-dss` | yok | var |
 | **`ti,am62p-dss`** (AM62P/J722S/AM67A; kartın HDMI'ı buna bağlı) | yok | var |
 
-Debian'ın sürücüsü aynı ailenin diğer TI işlemcileri için yazılmış; bizim işlemcinin görüntü birimi
+Debian'ın sürücüsü aynı ailenin diğer TI işlemcileri için yazılmış; AM67A'nın görüntü birimi
 (AM62P/J722S'deki DSS) ailenin daha yeni bir üyesi. Etiketi değiştirip "eski işlemci" gibi
 göstermek güvenilir değil: kayıt adresleri, çıkış sayısı ve saat ayarları farklı.
 
@@ -1532,42 +1530,42 @@ destek henüz yok:
 
 (Kontrol: `drivers/gpu/drm/tidss/tidss_drv.c` içindeki tanınan yongalar listesi ve
 `arch/arm64/boot/dts/ti/k3-am62p-j722s-common-main.dtsi` içinde görüntü birimi tanımı;
-kernel.org, 16 Kasım 2026.)
+kernel.org.)
 
 ### 20.4 Karar
 
 | Seçenek | HDMI / masaüstü | Güncelleme | Karar |
 |---|---|---|---|
 | Debian'ın hazır çekirdeği | Görüntü yok | `apt` ile otomatik | Uygun değil |
-| Debian çekirdek kaynağı, kendi ayarlarımızla | Görüntü yok (kaynakta destek yok) | Kendimiz derleriz | Uygun değil |
-| TI'ın çekirdek kaynağı + genel `defconfig` + kendi ek ayarlarımız | Çalışması beklenir | Kendimiz derleriz | İlk karar (16 Kas); henüz hazırlanmadı |
-| **Debian çekirdek kaynağı + HDMI yamaları + kart tarifi** (§21) | **Kartta çalışıyor** | Kendimiz derleriz (Debian tabanı, Debian ayarı) | **Şu an kullanılan** (17 Kas) |
+| Debian çekirdek kaynağı, yalnız ayar değişikliğiyle | Görüntü yok (kaynakta destek yok) | Kaynaktan derleme | Uygun değil |
+| TI'ın çekirdek kaynağı + genel `defconfig` + ek ayarlar | Çalışması beklenir | Kaynaktan derleme | İlk değerlendirilen yol; hazırlanmadı |
+| **Debian ya da kernel.org kaynağı + HDMI yamaları + kart tarifi** (§21, §27, §29) | **Kartta çalışıyor** | Kaynaktan derleme | **Kullanılan yol** |
 
 Debian kaynağının üstüne yama yolu, TI yolunun hedeflediği her şeyi sağlıyor ve daha da genel:
-çekirdek Debian'ın kendi kaynağı ve kendi ayar dosyası; bizim eklediğimiz yalnızca 22 HDMI yaması,
+çekirdek Debian'ın kendi kaynağı ve kendi ayar dosyası; projenin eklediği yalnızca 22 HDMI yaması,
 kart tarifi ve kısa bir ek ayar listesi. Yamalar ana Linux'a girdiğinde yalnızca kart tarifi kalır.
 
-İlk karardaki (TI kaynağı) yol için yazılanlar aşağıda duruyor; bu yol hâlâ yedek seçenek:
+İlk değerlendirilen TI kaynağı yolu için yazılanlar aşağıda duruyor; bu yol hâlâ yedek seçenek:
 
 - **Kaynak:** TI'ın resmi çekirdeği. Görüntü desteği olan tek kaynak. İşlemcinin üreticisi olduğu
   için bu bağımlılık kaçınılmaz.
 - **Ayar:** Kart üreticisinin ayar dosyası yerine Linux'un **genel arm64 ayarı (`defconfig`)**.
   Bu ayar kartın ihtiyaçlarının neredeyse tamamını zaten açıyor (güç yongası ve görüntü dahil).
-  Eksik kalan üç sürücü (Wi-Fi, Bluetooth, nem sensörü) için küçük bir ek ayar dosyası depomuzda
+  Eksik kalan üç sürücü (Wi-Fi, Bluetooth, nem sensörü) için küçük bir ek ayar dosyası depoda
   tutulur. Bonus: genel ayarda GPU sürücüsü (PowerVR) de açık.
-- **Kart tarifi (device tree):** Kartın donanım tarifi depomuzda tutulur. Kart üreticisine özel
+- **Kart tarifi (device tree):** Kartın donanım tarifi depoda tutulur. Kart üreticisine özel
   olan tek parça budur; her ARM kartta böyledir.
 
 Sonuç: Proje **kart üreticisinden (T3) bağımsız** olur, yalnızca işlemci üreticisine (TI) bağlı kalır.
 
-### 20.5 Ne zaman Debian çekirdeğine geçebiliriz?
+### 20.5 Debian'ın hazır çekirdeğine ne zaman geçilebilir?
 
 TI bu işlemcinin görüntü desteğini ana Linux'a gönderip kabul edildiğinde ve bu sürüm Debian'a
 geldiğinde. Aynı işlemciyi kullanan BeagleY-AI kartı da aynı desteğe ihtiyaç duyduğu için gelmesi
 beklenir, ama tarihi belli değil. Takip için kernel e-posta listesi:
 https://lore.kernel.org/dri-devel/?q=am62p+dss
 
-O gün yapılacaklar: kart tarifini ana Linux'un yapısına uyarlamak, Debian'dan güç yongası ve nem
+O zaman yapılacaklar: kart tarifini ana Linux'un yapısına uyarlamak, Debian'dan güç yongası ve nem
 sensörü sürücülerinin açılmasını istemek (ya da modül olarak eklemek). Sonrasında çekirdek
 derlemesi tamamen kalkar ve güncellemeler `apt` ile gelir.
 
@@ -1590,16 +1588,16 @@ parçaları da listelendi (§21.3); bunların açılması için Debian'a hata ka
 | **Derleyici** | GCC 11.5.0 (çapraz), derleme makinesinde, ~60–90 dk |
 | **Betik** | `kernels/debian/build.sh` (sürümler `versions.env`'de) |
 | **Çıktı** | `kernels/debian/out/`: `.deb`, `Image`, `k3-am67a-t3-gem-o1.dtb`, `release` |
-| **Kartta** | 17 Kasım 2026 02:46 derlemesi çalışıyor: HDMI ekran, HDMI ses, Ethernet 1 Gbps, Wi-Fi, BT, SD, eMMC, NVMe, USB, CAN. 18 Kasım derlemesiyle GPU (Vulkan) ve C7x DSP'ler de (§23) |
+| **Kartta** | Çalışıyor: HDMI ekran, HDMI ses, Ethernet 1 Gbps, Wi-Fi, BT, SD, eMMC, NVMe, USB, CAN; GPU (Vulkan) ve C7x DSP'ler de (§23) |
 
 Kullanıcı gözüyle: kart artık **kart üreticisinin (T3) 6.12 çekirdeğiyle değil**, Debian'ın 7.2
-çekirdeğiyle açılıyor. T3'e bağlı tek parça kartın donanım tarifi (DTS), o da artık depomuzda.
+çekirdeğiyle açılıyor. T3'ten gelen tek parça kartın donanım tarifi (DTS); o da artık bu depoda (`board/dts/`).
 
 ### 21.2 Neden yama gerekiyor?
 
 Kartın HDMI'ı işlemcinin görüntü birimine (DSS) bağlı ve bu birimin sürücüsü ana Linux'ta henüz
-yok (§20). TI'dan Tomi Valkeinen bu desteği posta listesine gönderdi; henüz kabul edilmedi. Biz bu
-yamaları alıp Debian kaynağına uyguladık:
+yok (§20). TI'dan Tomi Valkeinen bu desteği posta listesine gönderdi; henüz kabul edilmedi. Bu
+yamalar Debian kaynağına uygulandı:
 
 | Yamalar | Ne yapıyor | Kaynak |
 |---|---|---|
@@ -1611,7 +1609,7 @@ yamaları alıp Debian kaynağına uyguladık:
 `0023` ve `0024` için verilen hash'ler ana Linux commit'leridir; yama dosyalarındaki `From`
 satırları ise yerel `format-patch` damgalarıdır (`41c517...`, `14dd...`).
 
-22 Kasım'a kadar seride 27 yama vardı: kart tarifi 0023–0025 numaralı yamalardı, GPU/VPU yamaları
+Seride önceden 27 yama vardı: kart tarifi 0023–0025 numaralı yamalardı, GPU/VPU yamaları
 0026–0027 idi. Kart tarifi `board/dts/`'ye taşınınca bu ikisi 0023–0024 oldu. Kartta çalışan
 çekirdek o 27 yamalı ağaçtan derlendi; çekirdeğin kendisi (`Image`, modüller) bu düzenlemeden
 etkilenmedi, yalnızca DTB artık `board/dts/`'den geliyor (§21.4).
@@ -1619,7 +1617,7 @@ etkilenmedi, yalnızca DTB artık `board/dts/`'den geliyor (§21.4).
 **Yamalar hangi dala gönderildi?** Hepsi ana Linux'un **geliştirme** sürümüne (mainline), uzun
 destekli (LTS) sürümlere değil:
 
-| Yamalar | Gönderildiği ağaç | Durum (21 Kasım 2026) |
+| Yamalar | Gönderildiği ağaç | Durum |
 |---|---|---|
 | 0001–0022 (Tomi Valkeinen) | DRM için `drm-misc-next`, kart tarifleri için TI'ın `ti-k3-dts-next` | **Kabul edilmedi.** v3 29 Mayıs 2026. 3 Eylül 2026'da 10 yamalık küçük bir "hazırlık" serisi gönderildi ve "kuyruğa alındı" denildi; hangi ağaca alındığı yazılmadı. Asıl HDMI yamaları hâlâ bekliyor |
 | 0023–0024 | `ti-k3-dts-next` | Kabul edildi, ana Linux **7.4**'te (7.4 henüz çıkmadı; şu an 7.4-rc3) |
@@ -1627,7 +1625,7 @@ destekli (LTS) sürümlere değil:
 v3 serisinin 11. yamasının bir parçası 7.2.12'ye olduğu gibi uymadı; elle uyarlandı (0017 + 0022).
 Yamaların listesi ve bağlantıları: `kernels/debian/patches/README.md`.
 
-### 21.3 Ayar (config): Debian'ın ayarında neyi değiştirdik?
+### 21.3 Ayar (config): Debian'ın ayarında ne değişti?
 
 Debian'ın ayar dosyası, Debian'ın kendi ikili paketinden (`linux-base-7.2.12+deb13-arm64`) alınır;
 yani Debian'ın kullandığının birebir aynısıdır. Üstüne şunlar eklenir (`build.sh` içinde, her biri
@@ -1642,14 +1640,14 @@ gerekçesiyle):
 | CAN alıcı-verici PHY, fan PWM (ehrpwm), JPEG kodlayıcı, VPU (video) | İlk açılışın dmesg'inde eksik çıktılar (§21.6) |
 | GPU sürücüsü `DRM_POWERVR` (modül) | Debian'da kapalı; GPU için (§23) |
 | SA2UL kripto hızlandırıcı **kapalı** | Bu çekirdekte kendi testlerinde hata verip çöküyordu (Oops). Şifreleme işlemcinin AES komutlarıyla yapılır. |
-| `DRM_PANIC_SCREEN=kmsg` | Debian'ın QR kodu Rust ister; Rust'sız derliyoruz |
+| `DRM_PANIC_SCREEN=kmsg` | Debian'ın QR kodu Rust ister; çekirdek Rust'sız derleniyor |
 | Modül imzalama açık, anahtar derlemede üretilir | Debian'ın imza anahtarı kullanılmıyor; imzasız modüller çekirdeği "kirli" (taint) işaretliyordu |
-| Hata ayıklama bilgisi kapalı, sürüm eki `-gemstone` | Paket küçük kalsın; çekirdeğimiz Debian'ınkinden ayırt edilsin |
+| Hata ayıklama bilgisi kapalı, sürüm eki `-gemstone` | Paket küçük kalsın; bu çekirdek Debian'ınkinden ayırt edilsin |
 
 ### 21.4 Kart tarifi (DTS)
 
 Kart tarifi T3'ün 6.12 çekirdeğinden taşındı ve ana Linux yapısına uyarlandı (HDMI çıkış
-bağlantıları ana Linux'un BeagleY-AI tarifindeki gibi). **22 Kasım'dan beri tek kaynak
+bağlantıları ana Linux'un BeagleY-AI tarifindeki gibi). **Tek kaynak
 `board/dts/`'dir**; Debian ve mainline çekirdekleri aynı dosyalardan derlenir
 (`board/dts/README.md`):
 
@@ -1671,8 +1669,8 @@ Açılış günlüğüne göre yapılan düzeltmeler (o zaman 0024 ve 0025 numar
 | HDMI ses kartı `playback-only` | HDMI'dan ses yalnızca dışarı çıkar. Ses sistemi (PipeWire) kayıt da deniyor ve her seferinde 3 hata satırı yazıyordu (açılışta ~360 satır). |
 | Ethernet `phy-mode`: **`rgmii-rxid`** (kartta çalışan), `rgmii-id` denenmedi | Aşağıda |
 
-**Ethernet ayarı ve 22 Kasım'da bulunan tutarsızlık:** Sürücü "RGMII mode without internal TX
-delay unsupported" uyarısı veriyor ve `rgmii-id` öneriyor. 17 Kasım'da bu değişiklik yama olarak
+**Ethernet ayarı ve bulunan tutarsızlık:** Sürücü "RGMII mode without internal TX
+delay unsupported" uyarısı veriyor ve `rgmii-id` öneriyor. Bu değişiklik önce yama olarak
 eklenmişti (eski 0024), ama kartta denenmemişti. Yanlışsa Ethernet gider ve karta ağdan erişim
 kopar. Bu yüzden `kernels/debian/out/` içindeki DTB elle `rgmii-rxid`'e geri alınmıştı; kart ve
 yayın imajları bu DTB ile çalıştı. Yani `build.sh`'in kendisi kartta çalışan DTB'yi üretmiyordu
@@ -1712,7 +1710,7 @@ durur.
 
 Bu çekirdekle **yeni SD imajı** üretmek için `./build.sh image --flavor lite --kernel debian` (ya
 da yalnız imaj adımı: `sudo ./go-pardus --kernel debian`). İmaj adına `-kdebian` eki gelir.
-(`./build.sh desktop` 22 Kasım'dan beri 6.18 LTS + HDMI çekirdeğini kullanır, §27.) Çalışan bir kartı **SD
+(`./build.sh desktop` artık 6.18 LTS + HDMI çekirdeğini kullanır, §27.) Çalışan bir kartı **SD
 kartı yazmadan** güncellemek için §22.
 
 Çekirdek seçenekleri (`--kernel`):
@@ -1720,14 +1718,14 @@ kartı yazmadan** güncellemek için §22.
 | Seçenek | Kaynak | HDMI | Durum |
 |---|---|---|---|
 | `t3` | T3'ün 6.12.24 çekirdeği (`scripts/02-kernel.sh`) | var | çalışıyor |
-| `debian` | Debian 7.2.12 + 24 yama (bu bölüm) | var | çalışıyor; 22 Kasım'a kadar masaüstü çekirdeğiydi |
+| `debian` | Debian 7.2.12 + 24 yama (bu bölüm) | var | çalışıyor; önceki masaüstü çekirdeği |
 | `lts-hdmi` (varsayılan) | kernel.org 6.18 LTS + 20 HDMI yaması (§27) | var | kartta çalışıyor, **masaüstü çekirdeği** |
-| `mainline` | kernel.org **6.18 LTS**, **yamasız** (§24) | yok | kartta çalışıyor (22 Kasım), ekransız kullanım için |
+| `mainline` | kernel.org **6.18 LTS**, **yamasız** (§24) | yok | kartta çalışıyor, ekransız kullanım için |
 | `ti` | TI'ın resmi çekirdeği | — | hazırlanmadı |
 
 ### 21.6 Açılış günlüğü (dmesg): önce / sonra
 
-"Önce" ilk çalışan Debian çekirdeği, "sonra" 17 Kasım 2026 derlemesi (Ethernet ayarı henüz eski).
+"Önce" ilk çalışan Debian çekirdeği, "sonra" dmesg temizliğinden sonraki derleme (Ethernet ayarı henüz eski).
 
 | Sorun | Önce | Sonra | Ne yapıldı |
 |---|---|---|---|
@@ -1748,7 +1746,7 @@ Açılış süresi: 13,7 sn (çekirdek 5,9 sn + sistem 7,9 sn).
 
 | Mesaj | Anlamı |
 |---|---|
-| `j722s-c71_0-fw` yüklenemedi | Yapay zekâ hızlandırıcısının (C7x) firmware'i yoktu. 18 Kasım'da eklendi, iki DSP açılıyor (§23.4) |
+| `j722s-c71_0-fw` yüklenemedi | Yapay zekâ hızlandırıcısının (C7x) firmware'i yoktu. Sonradan eklendi, iki DSP açılıyor (§23.4) |
 | `HDMI: Unknown ELD version 0` | Bağlı monitör ses bilgisi (ELD) göndermiyor |
 | `error retrieving port phy: -517` | Ethernet, PHY hazır olmadan bir kez denedi; ikinci denemede buldu |
 | `of_irq_parse_pci: failed with rc=-22` | PCIe köprüsünün kesme tanımı; NVMe çalışıyor |
@@ -1763,7 +1761,7 @@ Açılış süresi: 13,7 sn (çekirdek 5,9 sn + sistem 7,9 sn).
    Ethernet gider ve karta ağdan erişim kopar; bu yüzden ayrı bir adımda, seri konsol hazırken
    denenecek: satırı değiştirip `DTB_ONLY=1 kernels/debian/build.sh`, sonra DTB'yi karta
    göndermek. Geri dönüş: §22.6.
-2. ~~**HDMI ses saati (PPM)**~~ 22 Kasım'da çözüldü: neden kart tanımındaki
+2. ~~**HDMI ses saati (PPM)**~~ Çözüldü: neden kart tanımındaki
    `auxclk-fs-ratio` ayarıydı; ses 48 kHz'te ~%8 yavaş çalıyordu. Ayrıntı ve çözüm §27.4.
 3. **Debian'a bildirim:** Debian'ın arm64 ayarında TI K3 için kapalı olan parçalar (§21.3, ilk
    satırlar) için hata kaydı açılabilir.
@@ -1782,8 +1780,8 @@ Açılış süresi: 13,7 sn (çekirdek 5,9 sn + sistem 7,9 sn).
 
 Normalde Debian'da çekirdek `apt upgrade` ile güncellenir. Bu projede iki engel var:
 
-1. Çekirdeğimiz Debian deposunda değil (kendi derlememiz). `apt`'nin onu görmesi için **kendi apt
-   depomuz** gerekir (§22.7).
+1. Bu çekirdek Debian deposunda değil, projede derleniyor. `apt`'nin onu görmesi için **projeye ait
+   bir apt deposu** gerekir (§22.7).
 2. Kartın açılış yükleyicisi (U-Boot) çekirdeği `/boot`'tan değil, SD kartın **BOOT bölümünden**
    (FAT, 128 MB) okur. Paket kurulunca dosyaların BOOT'a da kopyalanması gerekir.
 
@@ -1795,7 +1793,7 @@ betik paketi kurup dosyaları BOOT'a kopyalar.
 | Parça | Nerede | Ne yapar |
 |---|---|---|
 | `scripts/05-kernel-deploy.sh` | Derleme makinesi | `.deb` ve DTB'yi karta gönderir, kurulumu başlatır, kartı yeniden başlatır, açılınca dmesg'i `kernels/<çekirdek>/dmesg-<tarih>.txt` olarak kaydeder. Çekirdek `KERNEL=lts-hdmi\|mainline\|stable-hdmi\|stable\|trixie-hdmi\|trixie\|debian` ile seçilir (varsayılan `lts-hdmi`; eski `.kernel` dosyası da okunur) |
-| `board/gemstone-kernel-update` | Kartta `/usr/local/sbin/` (22 Kasım'dan beri imajda hazır) | Paketi kurar (`dpkg -i`), initramfs üretir, eski dosyaları yedekler, yenilerini BOOT'a kopyalar |
+| `board/gemstone-kernel-update` | Kartta `/usr/local/sbin/` (imajda hazır) | Paketi kurar (`dpkg -i`), initramfs üretir, eski dosyaları yedekler, yenilerini BOOT'a kopyalar |
 | `/etc/sudoers.d/gemstone-kernel-update` | Kartta | `pardus` kullanıcısının **yalnızca bu betiği ve `reboot`'u** şifresiz çalıştırmasına izin verir |
 | SSH anahtarı | Derleme makinesi `~/.ssh/gemstone_board`, kartta `~pardus/.ssh/authorized_keys` | Şifresiz bağlantı |
 
@@ -1824,14 +1822,14 @@ echo 'pardus ALL=(root) NOPASSWD: /usr/local/sbin/gemstone-kernel-update, /usr/s
 sudo chmod 440 /etc/sudoers.d/gemstone-kernel-update
 ```
 
-**22 Kasım'dan beri betiğin kendisi imajda hazır** (`/usr/local/sbin/gemstone-kernel-update`,
+**Betiğin kendisi imajda hazır** (`/usr/local/sbin/gemstone-kernel-update`,
 `03` kurar). Daha eski bir imajda betik önce karta kopyalanıp kurulur:
 `scp board/gemstone-kernel-update pardus@<kart-ip>:` ve kartta
 `sudo install -o root -g root -m 755 gemstone-kernel-update /usr/local/sbin/`. Şifresiz `sudo`
 kuralı ise bilerek imaja konmaz: `pardus` için root'a eşdeğerdir (§22.8), yalnız geliştirme
 kartlarında elle eklenir.
 
-Aynı gün betikte bir hata da düzeltildi: BOOT'ta yer hesabında iki dosya adı arasında boşluk
+Betikte ayrıca bir hata düzeltildi: BOOT'ta yer hesabında iki dosya adı arasında boşluk
 eksikti, initramfs'in boyutu hesaba katılmıyordu (yer yetmese bile "yeter" diyebilirdi).
 
 ### 22.4 Kullanım
@@ -1848,7 +1846,7 @@ Masaüstlü bir karta mainline çekirdek kurulursa **HDMI görüntüsü gider** 
 işlemcinin görüntü desteği yok, §24). Kart ağdan erişilebilir kalır; geri dönmek için
 `sudo gemstone-kernel-update --restore && sudo reboot`.
 
-### 22.5 17 Kasım'da ne oldu: BOOT bölümü doldu
+### 22.5 Sorun: BOOT bölümü doldu
 
 Betiğin ilk sürümü, eski dosyaları **BOOT bölümüne** `.prev` uzantısıyla yedekliyordu. Ama BOOT
 128 MB ve Debian çekirdeği büyük:
@@ -1863,7 +1861,7 @@ Betiğin ilk sürümü, eski dosyaları **BOOT bölümüne** `.prev` uzantısıy
 İkinci bir kopya sığmıyor. Yedekleme yarıda kaldı, bölüm %100 doldu, betik durdu. Çekirdek dosyaları
 değiştirilmeden durduğu için **kart eski çekirdekle sorunsuz açıldı**. Sonrasında kart bilgisayara
 takıldı; yarım yedek silindi ve yeni çekirdek, initramfs ve DTB elle BOOT'a yazıldı (eski dosyalar
-derleme makinesinde `boot-backup-20261117-0807/`). Kart yeni çekirdekle açıldı.
+derleme makinesinde `boot-backup-<tarih>/`). Kart yeni çekirdekle açıldı.
 
 Betik düzeltildi:
 
@@ -1883,20 +1881,20 @@ bölümünü büyütmek (ROM'un okuduğu FAT düzeni değişeceği için kartta 
 initramfs'i yalnızca bu kartın modülleriyle (`MODULES=dep`) küçültmek (SD kartın güç anahtarı
 sürücüsü `gpio_regulator` dahil edilmeli, yoksa kart açılmaz).
 
-Düzeltilmiş betik 18 Kasım'da kartta §22.3'teki `install` satırıyla kuruldu.
+Düzeltilmiş betik kartta §22.3'teki `install` satırıyla kuruldu.
 
 **Mainline çekirdekte bu risk yok:** `Image` 28 MB, initramfs 15 MB; BOOT'ta toplam 44 MB dolu,
 ~84 MB boş. Her dosyanın ikinci kopyasına yer olduğu için betik her zaman önce `*.new` yazar
 (§24).
 
-### 22.5.1 18 Kasım'da ne oldu: kart U-Boot'ta kaldı (sıkıştırılmış çekirdek)
+### 22.5.1 Sorun: kart U-Boot'ta kaldı (sıkıştırılmış çekirdek)
 
 GPU sürücüsünü ekleyen çekirdek SSH ile kurulduktan sonra kart yeniden başlayınca **U-Boot'ta
 kaldı**, Linux açılmadı.
 
 **Neden:** U-Boot'un `booti` komutu yalnızca **sıkıştırılmamış** arm64 çekirdeğini (`Image`) açar.
 Paketin kurduğu `/boot/vmlinuz-<sürüm>` ise gzip ile sıkıştırılmış (`Image.gz`). Betik bu dosyayı
-olduğu gibi BOOT'a `Image` adıyla kopyalamıştı. İlk kurulumda (17 Kasım) sorun çıkmamıştı çünkü
+olduğu gibi BOOT'a `Image` adıyla kopyalamıştı. İlk kurulumda sorun çıkmamıştı çünkü
 dosyalar elle, derleme makinesindeki sıkıştırılmamış `kernels/debian/out/Image`'dan yazılmıştı.
 
 **Kurtarma:** SD kart bilgisayara takıldı, iki bölüm açıldı ve doğru `Image` derleme makinesinden
@@ -1929,7 +1927,7 @@ başına yeterli olur. Deponun yeri (iç sunucu, GitHub Pages vb.) henüz belirl
 eşdeğerdir**: `gemstone-kernel-update`, `pardus` kullanıcısının yazabildiği
 `~/gemstone-update/` klasöründeki herhangi bir `.deb` paketini root olarak kurar ve bir paketin
 kurulum betikleri (postinst) root olarak çalışır. Yani `pardus` hesabını ele geçiren biri kartta
-root olur. Geliştirme kartında bilerek kabul ettiğimiz bir kolaylık; kart başkasına verilmeden,
+root olur. Geliştirme kartı için bilerek kabul edilmiş bir kolaylıktır; kart başkasına verilmeden,
 ağa açılmadan ya da geliştirme bittiğinde kaldırılmalı:
 
 ```bash
@@ -1944,7 +1942,7 @@ Kartın varsayılan şifresi de değiştirilmeli (`passwd`).
 
 ### 23.1 Kısaca
 
-| Parça | Ne | Durum (kartta, 18 Kasım 2026) |
+| Parça | Ne | Durum (kartta) |
 |---|---|---|
 | GPU | Imagination **PowerVR BXS-4-64** | Vulkan çalışıyor (`vulkaninfo` GPU'yu görüyor) |
 | C7x DSP × 2 | Yapay zekâ hızlandırıcısı (MMA'lı C7x) | İkisi de açılıyor (`remoteproc` "is now up"), TI'ın deneme firmware'iyle |
@@ -1992,7 +1990,7 @@ vulkaninfo --summary | grep -i devicename  # PowerVR B-Series BXS-4-64 …
 Mesa 26 kurulunca Xorg'un ekran sürücüsü (`modesetting`) masaüstünü GPU ile çizmeye (glamor)
 çalıştı. Ama bu GPU'nun OpenGL sürücüsü yok; glamor, OpenGL'i Vulkan üzerinden taklit eden **zink**
 katmanına düştü. Bu katman bu GPU'da henüz deneysel: **masaüstü çok yavaşladı, ölçek ve çizim
-bozuldu** (18 Kasım'da kartta görüldü).
+bozuldu** (kartta görüldü).
 
 Çözüm: masaüstü eskisi gibi işlemciyle çizilir, GPU Vulkan uygulamalarına (ve yapay zekâ
 çalışmalarına) açık kalır. `/etc/X11/xorg.conf.d/20-gemstone-noglamor.conf`:
@@ -2036,19 +2034,19 @@ cat /sys/class/remoteproc/*/state   # running
 | **Çekirdek sürümü** | `6.18.64-gemstone-mainline` (`uname -r`) |
 | **Paket** | `linux-image-6.18.64-gemstone-mainline_6.18.64-1gemstone1_arm64.deb` (20 MB) |
 | **Kaynak** | kernel.org `linux-6.18.64.tar.xz` (**LTS**), SHA-256 özeti `versions.env`'de sabit; **hiçbir yama uygulanmaz** |
-| **Destek** | kernel.org 6.18 LTS, tahmini bitiş **Aralık 2028** (kernel.org/category/releases.html, 22 Kasım 2026) |
+| **Destek** | kernel.org 6.18 LTS, tahmini bitiş **Aralık 2028** (kernel.org/category/releases.html) |
 | **Ayar** | Ana Linux'un genel arm64 ayarı (`defconfig`), TI dışındaki işlemci aileleri kapalı, kartın birkaç sürücüsü açık (§24.2) |
 | **Kart tarifi** | `board/dts/k3-am67a-t3-gem-o1-headless.dts`: Debian çekirdeğiyle aynı ortak tarif, ekran/HDMI/ses parçaları olmadan + ana Linux 7.4'teki GPU ve VPU tanımları (§21.4) |
 | **Boyut** | `Image` 26 MB (Debian çekirdeği 52 MB), 771 modül, initramfs 14 MB (Debian çekirdeğiyle 37 MB) |
 | **HDMI** | Yok (§24.4) |
 | **Betik** | `kernels/mainline/build.sh`, root gerekmez, 4 vCPU'da ~10 dk |
 | **Çıktı** | `kernels/mainline/out/`: `.deb`, `Image`, `k3-am67a-t3-gem-o1.dtb`, `release` |
-| **Kartta** | 22 Kasım: kart açıldı, GPU sürücüsü çalışıyor (§24.5) |
+| **Kartta** | Kart açıldı, GPU sürücüsü çalışıyor (§24.5) |
 
 **Neden 6.18 LTS?** Bu seçenek önce güncel kararlı sürüm 7.3.5 ile kuruldu ve kartta açıldı. Ama
 7.3 gibi kararlı seriler bir sonraki sürüm çıktıktan birkaç hafta sonra kapanır; güvenlik
-güncellemesi uzun süre gelsin diye **uzun destekli (LTS)** seriye geçildi. kernel.org'un 22 Kasım
-2026 listesi:
+güncellemesi uzun süre gelsin diye **uzun destekli (LTS)** seriye geçildi. kernel.org'un LTS
+listesi:
 
 | LTS | Tahmini bitiş |
 |---|---|
@@ -2060,7 +2058,7 @@ güncellemesi uzun süre gelsin diye **uzun destekli (LTS)** seriye geçildi. ke
 6.18 ile 6.12'nin bitişi aynı; 6.18 daha yeni olduğu için bu işlemciyi daha iyi tanıyor.
 
 **6.18'de bu kart için neler var (derlemeden önce denetlendi):** işlemci tanımı (`k3-j722s.dtsi`
-ve ortak AM62P/J722S dosyaları), kart tarifimizin kullandığı bütün düğümler (C7x, VPU, JPEG, R5,
+ve ortak AM62P/J722S dosyaları), kart tarifinin kullandığı bütün düğümler (C7x, VPU, JPEG, R5,
 SerDes, USB, PCIe, CAN, CPSW…), GPU sürücüsü (BXS-4-64 ve aynı firmware `rogue_36.53.104.796`),
 `build.sh`'nin açtığı bütün sürücüler. GPU düğümü 6.18'de de yok (7.4'te geldi);
 `board/dts/k3-am67a-t3-gem-o1-gpu-v7.4.dtsi` ile eklenir. LTS serisine yalnızca düzeltmeler girer,
@@ -2068,19 +2066,19 @@ yani 6.18.y'de bu dosya hep gerekecek.
 
 **6.18 ile 7.3'ün DTB farkı:** yalnızca işlemcinin ortak dosyalarından gelenler: 7.3'te eklenen
 yonga-özel uyumluluk adları (ör. `ti,j722s-cpsw-nuss`), kullanılmayan `main_i2c4` ve güvenlik
-işlemcisi (HSM) düğümleri, ses saati düğümlerinin adı. Kart tarifimizin kendisinde fark yok.
+işlemcisi (HSM) düğümleri, ses saati düğümlerinin adı. Kart tarifinin kendisinde fark yok.
 
 **Güncelleme** (yeni 6.18.y çıkınca): `versions.env`'de `MAINLINE_VERSION`, `MAINLINE_SHA256`
 (cdn.kernel.org `v6.x/sha256sums.asc`), `MAINLINE_PKGVER`; sonra `./build.sh headless
 --rebuild-kernel` ve çalışan karta `KERNEL=mainline scripts/05-kernel-deploy.sh 10.42.0.12`.
 Yeni yazılmış bir kartta `05`'ten önce §22.3'teki bir kerelik kurulum yapılır (SSH anahtarı ve
-sınırlı `sudo` izni; güncelleme betiği imajda hazır). `apt upgrade` ile otomatik güncelleme için kendi apt
-depomuz gerekir (§22.7).
+sınırlı `sudo` izni; güncelleme betiği imajda hazır). `apt upgrade` ile otomatik güncelleme için projeye ait
+bir apt deposu gerekir (§22.7).
 
 **Amaç:** Ana Linux'ta olmayan **hiçbir şeye** bağlı olmayan bir çekirdek. Bedeli: HDMI yok, kart
 ekransız (ağdan, SSH ile) kullanılır.
 
-### 24.2 Ayar: neyi açtık, neyi kapattık?
+### 24.2 Ayar: ne açık, ne kapalı?
 
 `build.sh` sırasıyla:
 
@@ -2104,7 +2102,7 @@ bunun yerine `build.sh` DTS'i ağacın **dışında**, ağacın kendi `.dtsi` do
 `dtc` ile derler. Ağaç kernel.org'dan geldiği gibi kalır.
 
 **Yarım açılmış kaynak koruması:** Kaynak arşivi önce geçici bir klasöre açılır, bitince yeniden
-adlandırılır. 21 Kasım'da derleme makinesi donunca kaynak yarım açılmış kaldı (başlık dosyaları
+adlandırılır. Bir derlemede makine donunca kaynak yarım açılmış kaldı (başlık dosyaları
 0 bayt) ve derleme anlamsız bir bağlama hatası verdi; bu koruma o yüzden eklendi.
 
 ### 24.3 `minimal` sistem
@@ -2137,11 +2135,10 @@ Takip: https://lore.kernel.org/dri-devel/?q=am62p+dss
 
 ### 24.5 Kartta deneme
 
-**22 Kasım:** İlk sürüm (7.3.5 çekirdekli `minimal` imaj) karta yazıldı ve **kart açıldı**. Ardından
-uzun destek için çekirdek 6.18 LTS'e çevrildi; **6.18'li imaj da aynı gün kartta açıldı, GPU dahil
-çalıştı.**
+İlk sürüm (7.3.5 çekirdekli `minimal` imaj) karta yazıldı ve **kart açıldı**. Ardından uzun destek
+için çekirdek 6.18 LTS'e çevrildi; **6.18'li imaj da kartta açıldı, GPU dahil çalıştı.**
 
-**Ölçüm (22 Kasım, `minimal` + 6.18.64, kartta):**
+**Ölçüm (`minimal` + 6.18.64, kartta):**
 
 | | Sonuç |
 |---|---|
@@ -2195,13 +2192,13 @@ cat /sys/class/remoteproc/*/state
 |---|---|---|
 | Kaynak | Debian 7.2.12 + Debian'ın yamaları | kernel.org 6.18 LTS, yamasız |
 | Destek | kernel.org'da 7.2 serisi kapandı (7.2.15 EOL); güncelleme, Debian'ın yeni çekirdek paketine taşıyıp yamaları yeniden uygulamakla | kernel.org 6.18.y, **Aralık 2028'e kadar** |
-| Bizim yamalarımız | 24 (HDMI, GPU/VPU) | **0** (kart tarifi ağacın dışında) |
+| Projenin eklediği yamalar | 24 (HDMI, GPU/VPU) | **0** (kart tarifi ağacın dışında) |
 | Ayar | Debian'ın tam ayarı + ekler | `defconfig` + yalnızca TI K3 + ekler |
 | `Image` / initramfs | 52 MB / 37 MB | **26 MB / 14 MB** |
 | BOOT'ta yedek kopyaya yer | Yok (§22.5) | Var |
 | HDMI, HDMI ses | var | yok |
 | GPU (Vulkan) | var | Sürücü ve tanım var; Mesa yalnızca masaüstlü boyutlarda kurulu |
-| Kartta denendi | evet | evet (22 Kasım) |
+| Kartta denendi | evet | evet |
 | Önerilen kullanım | Masaüstü | Ekransız: sunucu, sensör, yapay zekâ çalıştırıcı |
 
 ---
@@ -2210,11 +2207,11 @@ cat /sys/class/remoteproc/*/state
 
 ### 25.1 İmajlar
 
-İki imaj yayınlanacak biçimde üretildi (22 Kasım 2026, `./build.sh desktop|headless --release
-2026.11`, `xz -6`). Her birinin yanında bir `.sha256` dosyası var. ARM kartlar için kurulum
+İki imaj yayınlanacak biçimde üretildi (`./build.sh desktop|headless --release 2026.11`,
+`xz -6`). Her birinin yanında bir `.sha256` dosyası var. ARM kartlar için kurulum
 ISO'su olmaz: imaj doğrudan SD karta yazılır ve kart ondan açılır.
 
-İçerik 18 ve 21 Kasım imajlarıyla aynı paketler, aynı çekirdekler ve eşdeğer DTB'dir; farkları:
+İçerik önceki deneme imajlarıyla aynı paketler, aynı çekirdekler ve eşdeğer DTB'dir; farkları:
 derlemenin durum dosyaları imaja girmiyor ve sıkıştırma daha sıkı (`-6`; masaüstü 634 → 616 MB,
 ekransız 195 → 190 MB, ~%3; ekransız imaj sonra 6.18 LTS çekirdeğiyle yeniden üretildi).
 
@@ -2228,14 +2225,14 @@ ekransız 195 → 190 MB, ~%3; ekransız imaj sonra 6.18 LTS çekirdeğiyle yeni
 | Çekirdek | `6.18.64-gemstone-hdmi+` (6.18 LTS + 20 HDMI yaması, §27) | `6.18.64-gemstone-mainline` (6.18 LTS, yamasız) |
 | HDMI / ses | / | / |
 | GPU | Vulkan (Mesa 26.1.6) | Firmware var, Mesa yok |
-| Kartta denendi | HDMI görüntü, giriş ekranı, masaüstü; ses sürücüsü hatasız (§27.4) | imajın kendisi karta yazılıp açıldı (22 Kasım), GPU çalışıyor |
+| Kartta denendi | HDMI görüntü, giriş ekranı, masaüstü; ses sürücüsü hatasız (§27.4) | imajın kendisi karta yazılıp açıldı, GPU çalışıyor |
 
-Ortak: bootloader, initramfs, Pardus kurulumu bizim (`-own`); kullanıcı `pardus` / `temppwd`
+Ortak: bootloader, initramfs ve Pardus kurulumu bu projede üretilir (`-own`); kullanıcı `pardus` / `temppwd`
 (ilk girişte yeni şifre istenir); sabit IP `10.42.0.12/24`; ilk açılışta kök bölüm SD kartın
 kalanına büyür; SSH anahtarları ilk açılışta her kart için yeniden üretilir; çekirdek güncelleme
 betiği `/usr/local/sbin/gemstone-kernel-update` hazır (şifresiz `sudo` kuralı yok, §22.3).
 
-Son üretim 22 Kasım 12:35–12:40 (güncelleme betiği eklendikten sonra). Kartta denenen ekransız imaj
+Yayındaki imajlar güncelleme betiği eklendikten sonra üretildi. Kartta denenen ekransız imaj
 bundan bir önceki üretimdi: aynı çekirdek ve sistem, yalnızca betik yoktu.
 
 Yayın klasörü derleme makinesinde **`release/2026.11/`**: iki `.img.xz`, her birinin
@@ -2266,12 +2263,12 @@ dosyası > varsayılan):
 |---|---|---|---|
 | Sistem boyutu | `--flavor` (`.flavor`, `.lite`) | `lite` (varsayılan), `full`, `minimal` | `-lite-`, `-full-`, `-minimal-` |
 | Çekirdek | `--kernel` (`.kernel`) | `lts-hdmi` (varsayılan), `mainline`, `stable-hdmi`, `stable`, `trixie-hdmi`, `trixie`, `debian`, `t3` | `-klts-hdmi`, `-kmainline`, `-kstable-hdmi`, `-kstable`, `-ktrixie-hdmi`, `-ktrixie`, `-kdebian`, (yok) |
-| Açılış zinciri | `--vendor-bl`, `--vendor-initrd` (`.vendor-*`) | yok = bizim (önerilen); varsa T3'ün dosyaları | `-own`, `-vbl`, `-vinitrd`, `-vboot` |
+| Açılış zinciri | `--vendor-bl`, `--vendor-initrd` (`.vendor-*`) | yok = kaynaktan derlenen zincir (önerilen); varsa T3'ün dosyaları | `-own`, `-vbl`, `-vinitrd`, `-vboot` |
 | Dağıtım | `--distro` | `pardus` (`build.sh`, `go-pardus`), `debian` (`03` tek başına, `go`) | `-pardus-yirmibes-`, `-debian-trixie-` |
 | Sıkıştırma | `--xz N` (`build.sh --release` = 6) | 0–9, varsayılan 3 | — |
 
 `build.sh`'in kısayolları: `desktop` = `lite` + `lts-hdmi`, `headless` = `minimal` + `mainline`.
-22 Kasım'a kadar `03`'ün varsayılanı `full` + `t3` idi; önce `lite` + `debian`, HDMI 6.18'de kartta çalışınca `lite` + `lts-hdmi` yapıldı.
+`03`'ün varsayılanı önce `full` + `t3`, sonra `lite` + `debian` idi; HDMI 6.18'de kartta çalışınca `lite` + `lts-hdmi` yapıldı.
 
 Her boyutun ayrı rootfs klasörü vardır (`build/rootfs-pardus-yirmibes[-lite|-minimal]`); biri
 üretilirken diğerleri bozulmaz. Çekirdek değişince rootfs'teki eski çekirdek paketi ve modülleri
@@ -2300,7 +2297,7 @@ depolarındaki paketler o arada güncellendiyse birebir aynı olmaz.
 
 ---
 
-## 26. Betiklerin düzeni (22 Kasım 2026)
+## 26. Betiklerin düzeni
 
 ### 26.1 Tek komut: `build.sh`
 
@@ -2323,7 +2320,7 @@ Normal kullanıcıyla çalışır (root ile çalıştırılırsa durur). Dört a
 
 Seçimler `03`'e **komut satırından** geçer. Eskiden `sudo` ortam değişkenlerini sildiği için
 seçimler deponun klasöründeki `.flavor` / `.kernel` dosyalarına yazılıyordu; bu dosyalar
-unutulunca sonraki derleme farkında olmadan başka bir birleşim üretiyordu (21 Kasım'da `.lite`,
+unutulunca sonraki derleme farkında olmadan başka bir birleşim üretiyordu (bir derlemede `.lite`,
 `.flavor` ve `.kernel` aynı anda duruyordu). `03` eski dosyaları hâlâ okur ama komut satırı önce
 gelir. Derleme makinesindeki şifresiz `sudo` kuralı `03`'ün yolunu kapsadığı için seçenekler de
 kapsanır.
@@ -2336,7 +2333,7 @@ kapsanır.
 | Kart tanımı | Debian: yama 0023–0025; mainline: `kernels/mainline/dts/` (iki kopya). Debian çıktısındaki DTB elle düzeltilmişti | Tek kaynak `board/dts/`, `build-dtb.sh`; `DTB_ONLY=1` ile saniyeler (§21.4) |
 | Sürümler | `00`, `kernels/debian/build.sh`, `kernels/mainline/build.sh`, `01`, `02` içine dağılmış | `versions.env` |
 | `03` seçenekleri | ortam değişkeni ya da işaret dosyası | `--flavor`, `--kernel`, `--distro`, `--vendor-*`, `--xz`, `--help` |
-| `03` varsayılanı | `full` + `t3` | `lite` + `debian`; aynı gün `lite` + `lts-hdmi` (§27) |
+| `03` varsayılanı | `full` + `t3` | `lite` + `debian`; ardından `lite` + `lts-hdmi` (§27) |
 | `03` denetimleri | — | Çekirdek paketi `release` dosyasıyla aynı derlemeden mi (değilse initramfs başka modüller için üretilirdi) |
 | `03` içi | chroot'a giriş/çıkış 4 yerde ayrı ayrı yazılmış | `chroot_up` / `chroot_down` |
 | İmaj içeriği | derlemenin durum dosyaları (`/.kernel-deb`, `/.gpu-1`, `/.slim-1`) imajın kökünde | imaja girmiyor |
@@ -2358,20 +2355,20 @@ kapsanır.
 Sonradan denenenler: `04`'ün `.xz`'den gerçek bir karta yazması, `--rebuild-kernel` (6.18
 LTS geçişinde). Denenmeyen: `./build.sh` ile sıfırdan (kaynaklar dahil) kurulum.
 
-### 26.4 Temizlik (22 Kasım)
+### 26.4 Temizlik
 
 | Silinen | Neden | Kazanılan |
 |---|---|---|
-| 9 eski imajın açılmış `.img`'si (6–17 Kasım) | `.img.xz` + `.sha256` duruyor | ~21 GB |
+| 9 eski deneme imajının açılmış `.img`'si | `.img.xz` + `.sha256` duruyor | ~21 GB |
 | `kernels/build-debian.sh`, `kernels/patches/`, `kernels/netconsole/` | Debian çekirdeğinin ilk denemeleri, yerini `kernels/debian/` aldı | 37 MB |
-| `CORTEXA/`, `input/` | 5 Kasım'daki ilk elle U-Boot denemesi, boş klasör | 3 MB |
+| `CORTEXA/`, `input/` | İlk elle U-Boot denemesi, boş klasör | 3 MB |
 | `.lite`, `.flavor`, `.kernel` | İşaret dosyaları; seçimler artık komut satırında | — |
 | `kernels/mainline/dts/`, yamalar 0023–0025 (depodan) | `board/dts/`'ye taşındı | — |
-| 7.3.5 kaynak arşivi ve derleme klasörü, 7.3.5'li ekransız imajlar (21 ve 22 Kasım), 18 Kasım masaüstü imajı, kartın `/home` yedeği | 6.18 LTS'e geçildi; masaüstü imajının yerini 22 Kasım'ınki aldı | ~2 GB |
+| 7.3.5 kaynak arşivi ve derleme klasörü, 7.3.5'li ekransız deneme imajları, Debian çekirdekli masaüstü imajı, kartın `/home` yedeği | 6.18 LTS'e geçildi; masaüstü imajının yerini 6.18 LTS + HDMI imajı aldı | ~2 GB |
 
 Kalan (root'a ait, betikler silemiyor): `build/rootfs-trixie/` (Debian 13 kök dosya sistemi,
-6 Kasım'dan beri kullanılmıyor). Silmek için: `sudo rm -rf build/rootfs-trixie`.
-Eski imajların (6–17 Kasım) yalnızca `.img.xz` + `.sha256`'ları `out/`'ta duruyor.
+kullanılmıyor). Silmek için: `sudo rm -rf build/rootfs-trixie`.
+Eski deneme imajlarının yalnızca `.img.xz` + `.sha256`'ları `out/`'ta duruyor.
 
 ---
 
@@ -2379,12 +2376,12 @@ Eski imajların (6–17 Kasım) yalnızca `.img.xz` + `.sha256`'ları `out/`'ta 
 
 ### 27.1 Neden?
 
-Masaüstü imajının çekirdeği Debian'ın 7.2.12'si (§21). kernel.org'da 7.2 serisi kapandı; güvenlik
+Önceki masaüstü imajının çekirdeği Debian'ın 7.2.12'siydi (§21). kernel.org'da 7.2 serisi kapandı; güvenlik
 güncellemesi için Debian'ın yeni bir çekirdek paketine geçip HDMI yamalarını her seferinde yeniden
 uygulamak gerekiyordu. Ekransız imajın çekirdeği ise 6.18 LTS (§24), Aralık 2028'e kadar
 düzeltme alıyor. Amaç: masaüstünü de aynı 6.18 LTS kaynağına taşımak; tek fark HDMI yamaları olsun.
 
-### 27.2 Yamaları 6.18'e taşımak (22 Kasım)
+### 27.2 Yamaları 6.18'e taşımak
 
 Debian serisinin 22 HDMI yaması (0001–0022) 6.18.64'e sırayla uygulandı:
 
@@ -2398,7 +2395,7 @@ Uyarlamaların hiçbirinde yeni kod yazılmadı; 6.18 ile 7.2 arasında yeri de�
 konuldu. Sonuç 20 yama. Yama yama karşılaştırma ve her uyarlamanın 7.2'deki / 6.18'deki yeri:
 `docs/HDMI-YAMALARI.md` (kısa liste: `kernels/lts-hdmi/patches/README.md`).
 
-Yeniden üretilebilirlik (22 Kasım): iki seriden de gereksiz bir `tidss_oldi.c.rej` dosyası
+Yeniden üretilebilirlik: iki seriden de gereksiz bir `tidss_oldi.c.rej` dosyası
 (reddedilmiş parça kaydı; bir yama ekleyip diğeri siliyordu) çıkarıldı; ardından 6.18 serisi temiz
 6.18.64 kaynağına baştan uygulandı ve çekirdeğin derlendiği ağacın dosya dosya aynısını verdi.
 
@@ -2416,7 +2413,7 @@ Yeniden üretilebilirlik (22 Kasım): iki seriden de gereksiz bir `tidss_oldi.c.
 
 İmaj: `./build.sh image --flavor lite --kernel lts-hdmi` → `…-lite-AAAAGGAA-own-klts-hdmi.img`.
 
-### 27.4 Kartta (22 Kasım)
+### 27.4 Kartta
 
 **HDMI'dan görüntü geldi**, Pardus giriş ekranı ve XFCE masaüstü açıldı. Masaüstü imajı bu
 çekirdeğe geçti: `./build.sh desktop` = `lite` + `lts-hdmi`, `03`'ün varsayılan çekirdeği
@@ -2426,7 +2423,7 @@ Denemede çıkan üç sorun ve çözümü:
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| Giriş ekranı açılırken `FileNotFoundError: 'xset'` | Benim temizlik adımım (`.slim-2`) `cpp`'yi kaldırırken ona bağlı `x11-xserver-utils`, `xfce4-session`, `pardus-xfce-settings` paketlerini de kaldırdı | Temizlik artık her paketi önce simüle ediyor; başka bir şey götürecekse bırakıyor (`cpp` kalır). Paketler geri kuruldu, eksik bağımlılık 0 |
+| Giriş ekranı açılırken `FileNotFoundError: 'xset'` | `03`'ün temizlik adımı (`.slim-2`) `cpp`'yi kaldırırken ona bağlı `x11-xserver-utils`, `xfce4-session`, `pardus-xfce-settings` paketlerini de kaldırdı | Temizlik artık her paketi önce simüle ediyor; başka bir şey götürecekse bırakıyor (`cpp` kalır). Paketler geri kuruldu, eksik bağımlılık 0 |
 | Ses ~%8 yavaş ve kalın (Debian çekirdeğindeki "off by … PPM" de bu) | Kart tanımındaki `auxclk-fs-ratio = <2177>` (T3 ve BeagleY-AI'den gelen) sürücüye "AUXCLK = 2177 × örnekleme hızı" diyor; bu yalnız 44,1 kHz'te doğru (96 MHz / 2177). PipeWire'ın 48 kHz'inde sürücü 104,5 MHz sanıp yanlış bölen seçiyordu | Oran kaldırıldı; ses kartının işlemci tarafına gerçek frekans yazıldı: `system-clock-frequency = <96000000>`. Sürücü artık her hızın gerçek hatasını hesaplayıp yalnız tutturabildiklerini sunuyor (44,1 kHz ve katları); PipeWire 44,1 kHz açıp dönüştürüyor. Kartta: "off by 400 PPM" (%0,04) |
 | dmesg'de sürekli "stream has more channels (2) than are enabled in mcasp (0)", ASoC error -22 | Ses sunucusu HDMI'dan kayıt açmayı deniyor; McASP'ta giriş hattı yok. Kart düzeyindeki `playback-only` 6.18'de etkisiz: ayrıştırıcı bu ayarı kart, işlemci ve codec düğümünden sırayla okuyor ve her okuma öncekinin üstüne yazıyor (7.x'te düzeltilmiş) | `playback-only` işlemci ve codec düğümlerine de eklendi; kartta hata kalmadı |
 
@@ -2447,7 +2444,7 @@ Ana yayın (2026.11) uzun destekli 6.18 LTS'te. Daha yeni çekirdeği isteyenler
 kernel.org'un güncel kararlı sürümü **7.3.5** ile ikinci bir yayını yapıldı: `release/2026.11-7.3/`.
 7.3 LTS değil; 7.4 çıktıktan birkaç hafta sonra kapanır (§24'teki "Neden 6.18 LTS?").
 
-### 28.2 Nasıl yapıldı (22 Kasım)
+### 28.2 Nasıl yapıldı
 
 - `versions.env`'e `STABLE_VERSION=7.3.5`, `STABLE_SHA256`, `STABLE_PKGVER` eklendi.
 - `kernels/mainline/build.sh` genelleştirildi: `TRACK=lts|stable` sürümü ve klasörü, `VARIANT=plain|hdmi`
@@ -2467,13 +2464,13 @@ kernel.org'un güncel kararlı sürümü **7.3.5** ile ikinci bir yayını yapı
 | Sürüm | `7.3.5-gemstone-stable` | `7.3.5-gemstone-stable-hdmi+` |
 | `Image` / paketteki `.ko` | 27 MB / 852 | 27 MB / 961 |
 | DTB | 97 KB | 100 KB |
-| İmaj | `…-minimal-20261122-own-kstable.img.xz`, 180 MB | `…-lite-20261122-own-kstable-hdmi.img.xz`, 426 MB |
+| İmaj | `…-minimal-<tarih>-own-kstable.img.xz`, 180 MB | `…-lite-<tarih>-own-kstable-hdmi.img.xz`, 426 MB |
 | Denetlendi | BOOT'ta 7.3.5 çekirdeği ve initramfs | BOOT'taki `Image` ve DTB çekirdek çıktısıyla aynı, `ARMd` imzası; pakette `tidss`, `sii902x`, `display-connector`, McASP, `hdmi-codec`, `powervr`; DTB'de ekran birimi, HDMI köprüsü, ses kartı, GPU, `rgmii-rxid`, ses saati |
 | Kartta | açıldı | açıldı; HDMI görüntü ve XFCE masaüstü çalıştı |
 
 Derleme notu: 8 GB / 9 vCPU denemesinde derleme, 4 vCPU'dakinin dörtte biri hızında gitti; 4 GB /
 4 vCPU'ya dönülünce çekirdekler 40 ve 52 dk (önbelleksiz ilk derleme), iki imaj ~20 dk sürdü. Öneri
-değişmedi: 4 vCPU (README "Gerekenler", PROSEDUR §8).
+değişmedi: 4 vCPU (README "Gereksinimler", PROSEDUR §8).
 
 6.18'li ana yayın (`release/2026.11/`) bu derlemeden etkilenmedi; özetleri yeniden denetlendi.
 
@@ -2481,7 +2478,7 @@ değişmedi: 4 vCPU (README "Gerekenler", PROSEDUR §8).
 
 ### 29.1 Neden?
 
-O ana kadarki bütün çekirdekler kernel.org'dandı (Debian 7.2.12 dışında). Amaç, Pardus 25'in
+Önceki çekirdekler kernel.org'dandı (Debian 7.2.12 dışında). Amaç, Pardus 25'in
 kendisinin kullandığı çekirdeği kullanmak: Pardus 25.2, Debian 13 trixie tabanlı ve trixie'nin
 çekirdeği **6.12** (6.1, Debian 12 / Pardus 23'ünkü). Böylece:
 
@@ -2492,9 +2489,9 @@ kendisinin kullandığı çekirdeği kullanmak: Pardus 25.2, Debian 13 trixie ta
 Bedeli: 6.12'de bu kartın ekran birimi ve GPU'su için sürücü yok (§20); ekranlı çekirdek için iki
 sürücü 6.18'den taşındı.
 
-### 29.2 Nasıl yapıldı (24 Kasım)
+### 29.2 Nasıl yapıldı
 
-- **Kaynak:** Debian `linux 6.12.118-1` (trixie-security; ana arşivde o gün en yeni 6.12.117-1).
+- **Kaynak:** Debian `linux 6.12.118-1` (trixie-security; o sırada ana arşivdeki en yeni sürüm 6.12.117-1).
   `.dsc`, `orig.tar.xz`, `debian.tar.xz` ve ayar için `linux-image-6.12.118+deb13-arm64-unsigned`
   paketi; dört dosyanın SHA-1 ve SHA-256'sı `versions.env`'de (`TRIXIE_KERNEL_PINNED`). Sırasıyla
   security.debian.org, ana arşiv, snapshot.debian.org denenir.
@@ -2525,9 +2522,9 @@ sürücü 6.18'den taşındı.
 | `Image` / paketteki `.ko` | 37 MB / 4.364 | 37 MB / 4.370 |
 | DTB | 86 KB | 91 KB |
 | Derleme | 3 sa 8 dk | 3 sa 17 dk |
-| İmaj | `…-minimal-20261125-own-ktrixie.img.xz`, 278 MB | `…-lite-20261125-own-ktrixie-hdmi.img.xz`, 534 MB |
+| İmaj | `…-minimal-<tarih>-own-ktrixie.img.xz`, 278 MB | `…-lite-<tarih>-own-ktrixie-hdmi.img.xz`, 534 MB |
 | Denetlendi | pakette CPSW, K3 RTC, TPS65219 güç düğmesi | pakette `tidss`, `sii902x`, `powervr`, McASP, CPSW, güç düğmesi; tam bağlama (link) hatasız |
-| Kartta | henüz denenmedi | açıldı, ilk denemede sorunsuz (25 Kasım) |
+| Kartta | henüz denenmedi | açıldı; iki ayrı derlemede sorun görülmedi |
 
 Debian'ın tam ayarı bütün arm64 donanımları için ~4.400 modül derliyor (6.18 ve 7.3'te ~770–960).
 Derleme bu yüzden 3 saat sürüyor, imajlar da 6.18'dekilerden ~100 MB büyük. Kartta yalnız
@@ -2535,7 +2532,7 @@ gerekenler yüklenir; açılış ve bellek bundan etkilenmemeli (ölçülmedi).
 
 **Yayın:** `release/2026.11-6.12/` (sürüm notu `docs/SURUM-NOTLARI-2026.11-6.12.md`). Kartta
 denenen dosyaların kendisi `scripts/06-release.sh` ile toplandı; `--release` ile yeniden
-derlenmedi (yeniden derleme Pardus paketlerini o günün sürümleriyle yeniden kurardı).
+derlenmedi (yeniden derleme Pardus paketlerini derleme günündeki sürümleriyle yeniden kurardı).
 
 ### 29.4 Açık
 

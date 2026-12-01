@@ -11,8 +11,8 @@
 # Usage:  kernels/debian/build.sh              (no root needed; ~60-90 min on 4 vCPU)
 #         PREP_ONLY=1 kernels/debian/build.sh  (only download + patch the source)
 #         DTB_ONLY=1  kernels/debian/build.sh  (only rebuild the board DTB after a board/dts change; seconds)
-# Then:   ./build.sh desktop                    (new SD image with this kernel)
-#    or:  scripts/05-kernel-deploy.sh <board-ip> (update a running board over SSH)
+# Then:   ./build.sh desktop --kernel debian    (new SD image with this kernel)
+#    or:  KERNEL=debian scripts/05-kernel-deploy.sh <board-ip> (update a running board over SSH)
 # Versions: versions.env (DEBIAN_KERNEL_*)
 set -euo pipefail
 TOP=${TOP:-$(cd "$(dirname "$0")/../.." && pwd)}

@@ -39,6 +39,7 @@ The detailed documents are in Turkish:
 
 - A Pardus 25 (x86_64) computer or virtual machine *(or another Debian 13-based distribution)*.
   Recommended: 4 CPUs, 4–6 GB RAM, 60 GB of free disk.
+- The machine must be **x86_64** (the cross compilers are x86_64 programs); in a VM, enable VT-x/AMD-V.
 - An internet connection *(sources and Pardus packages are downloaded)*.
 - An SD card *(at least 16 GB)* and a card reader.
 
@@ -47,14 +48,15 @@ The detailed documents are in Turkish:
 ```bash
 # 1. Dependencies
 sudo apt-get update
-sudo apt-get install -y git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
+sudo apt-get install -y build-essential ca-certificates \
+  git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
   python3-setuptools python3-pyelftools python3-dev python3-cryptography python3-yaml \
   python3-jsonschema yamllint device-tree-compiler u-boot-tools \
   debootstrap qemu-user-static binfmt-support \
   libncurses-dev libelf-dev libdw-dev lz4 lzop kpartx parted dosfstools e2fsprogs btrfs-progs \
   rsync ccache kmod cpio xz-utils zstd fakeroot dpkg-dev debhelper wget
 
-# 2. Get the repository
+# 2. Get the repository (as your normal user; no sudo)
 git clone https://github.com/mlozturk/pardus-t3-gemstone.git gemstone
 cd gemstone
 
@@ -65,13 +67,17 @@ cd gemstone
 
 When the build finishes it prints `BUILD_OK <image>`. Steps that already have their output are skipped, so a later run only rebuilds what changed.
 
+- Do not clone with `sudo git clone`. If the directory belongs to root, `00-fetch-sources.sh`
+  cannot download the compiler and stops without a clear error; git also reports "dubious
+  ownership". If it was cloned with `sudo`: `sudo chown -R "$(id -un):$(id -gn)" gemstone`.
+
 ## Build steps
 
 `build.sh` runs four steps in order:
 
 | Step | Script | First time | Produces |
 |---|---|---|---|
-| 1. Sources | `scripts/00-fetch-sources.sh` | ~20 min | compilers, U-Boot, TF-A, OP-TEE, TI firmware (versions from `versions.env`) |
+| 1. Sources | `scripts/00-fetch-sources.sh` | ~20 min | compilers, U-Boot, T3 Linux (`linux/`), TF-A, OP-TEE, TI firmware (versions from `versions.env`) |
 | 2. Bootloader | `scripts/01-bootloader.sh` | ~3 min | `out/boot/tiboot3.bin`, `tispl.bin`, `u-boot.img` |
 | 3. Kernel | `kernels/<name>/build.sh` (T3: `scripts/02-kernel.sh`) | 10–90 min | `kernels/<name>/out/` (`.deb`, `Image`, DTB) |
 | 4. System + image | `scripts/03-rootfs-image.sh` (**sudo**) | ~60–75 min | `out/…-<flavor>-<date>-own-k<kernel>.img(.xz, .sha256)` |
@@ -98,11 +104,14 @@ The BOOT partition is 128 MB FAT32 and carries these files in the layout the boa
 | `./build.sh desktop` | `--flavor lite --kernel lts-hdmi` |
 | `./build.sh headless` | `--flavor minimal --kernel mainline` |
 
+Adding `--kernel` or `--flavor` to a shortcut overrides the shortcut's value (e.g.
+`./build.sh desktop --kernel trixie-hdmi`). The `image` mode has no defaults; both must be given.
+
 Extra options:
 
 | Option | Effect |
 |---|---|
-| `--rebuild-kernel` | Rebuild the kernel even if a package already exists |
+| `--rebuild-kernel` | Rebuild the kernel even if a package already exists; needed after a kernel version change in `versions.env` |
 | `--distro debian` | Debian 13 root filesystem instead of Pardus |
 | `--release <version>` | Compress harder (`xz -6`) and collect into `release/<version>/`: images, `SHA256SUMS`, release notes, `BUILDINFO.txt` (`scripts/06-release.sh`) |
 | `--xz <N>` | `.img.xz` compression level (default 3) |
@@ -330,10 +339,11 @@ does not work on Debian 6.12, 7.2 or 7.3, nor on mainline 7.4 or linux-next.
 - To track the patch status: <https://lore.kernel.org/dri-devel/?q=am62p+dss>
 
 Detailed comparison and decision table (Turkish):
-[docs/BELGE.md §20](docs/BELGE.md#20-neden-debianın-hazır-kernelini-kullanamıyoruz-kernel-kaynağı-kararı).
+[docs/BELGE.md §20](docs/BELGE.md#20-debianın-hazır-çekirdeği-neden-kullanılamıyor-çekirdek-kaynağı-kararı).
 
 ## Troubleshooting
 
+Build machine errors and their fixes (Turkish): [docs/PROSEDUR.md §9](docs/PROSEDUR.md#9-sorun-giderme).  
 If the card does not boot, the boot stages and solved problems: [docs/BELGE.md](docs/BELGE.md).
 Step-by-step procedure: [docs/PROSEDUR.md](docs/PROSEDUR.md).
 

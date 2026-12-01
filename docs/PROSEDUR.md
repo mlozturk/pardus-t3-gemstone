@@ -4,7 +4,8 @@
 **Derleme makinesi:** Pardus 25 (x86_64) veya Debian 13 tabanlı bir dağıtım
 **Üretilen:** Pardus 25.2 "yirmibes" arm64 SD kart imajları
 **Durum (25 Kasım 2026):** 6.18 LTS masaüstü ve ekransız imajlar kartta açılıyor; 7.3.5 imajları
-da kartta açıldı. 6.12.118 masaüstü kartta açıldı; ekransız 6.12 henüz kartta denenmedi. Özet:
+da kartta açıldı. 6.12.118 masaüstü (`trixie-hdmi` + `lite`) kartta açıldı, yeniden üretilen imajla
+tekrar denendi, sorun görülmedi. Özet:
 `docs/OZET.md`.
 
 Bu belge "nasıl yapılır" kısmıdır. Gerekçeler ve yaşanan sorunlar `docs/BELGE.md`'de ("BELGE §n"),
@@ -34,11 +35,13 @@ ister. Çıktı: `out/` ve `release/2026.11/`. Adımlar aşağıda tek tek de an
 ## 1. Derleme makinesi (bir kez)
 
 Pardus 25 (x86_64) veya Debian 13 tabanlı bir dağıtım; 4 işlemci, 4–6 GB bellek, 60 GB boş disk,
-internet.
+internet. Makine x86_64 olmalı (indirilen çapraz derleyiciler x86_64 programıdır). Komutlar normal
+kullanıcıyla çalıştırılır; depo `sudo` ile klonlanmaz.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
+sudo apt-get install -y build-essential ca-certificates \
+  git make bison flex bc swig libssl-dev libgnutls28-dev uuid-dev \
   python3-setuptools python3-pyelftools python3-dev python3-cryptography python3-yaml \
   python3-jsonschema yamllint device-tree-compiler u-boot-tools \
   debootstrap qemu-user-static binfmt-support \
@@ -46,6 +49,9 @@ sudo apt-get install -y git make bison flex bc swig libssl-dev libgnutls28-dev u
   rsync ccache kmod cpio xz-utils zstd fakeroot dpkg-dev debhelper wget
 git clone https://github.com/mlozturk/pardus-t3-gemstone.git gemstone && cd gemstone
 ```
+
+Depo daha önce `sudo git clone` ile alındıysa:
+`sudo chown -R "$(id -un):$(id -gn)" gemstone` (yoksa `00` derleyiciyi indiremeden mesajsız durur).
 
 Debian ve Pardus arşiv anahtarlarını `03` kendisi güncel paketten indirir (derleme makinesindeki anahtarlık eski olabilir).
 
@@ -230,7 +236,9 @@ kopyalanır (`config.ini` kopyalanmaz: Wi-Fi ve şifre özetleri içerir).
    ```
    İmaj adı yerine yol (`.img` ya da `.img.xz`; `.xz` açılmadan yazılır) ya da hiçbir şey (en yeni)
    verilebilir. Yazmadan önce `.sha256` ile denetlenir, sonra geri okunup karşılaştırılır
-   (`--no-verify` atlar). Yalnız USB/MMC ve ≤256 GB diskler kabul edilir; kök diske asla yazmaz.
+   (`--no-verify` atlar). Yalnız USB/MMC (ya da çıkarılabilir) ve ≤256 GB diskler kabul edilir;
+   kök dosya sisteminin doğrudan bulunduğu disk reddedilir. Kök LVM, LUKS ya da btrfs alt birimi
+   üzerindeyse bu denetim güvenilir değildir; hedef diski `lsblk` ile ayrıca doğrulayın.
    Sonunda `FLASH_OK`.
 3. Kartı okuyucudan çıkarıp board'a takın.
 
@@ -334,6 +342,12 @@ yenisi kopyalanır (`kernels/<ad>/out/`'tan). Geri dönüş: yedeği eski adıyl
 
 | Belirti | Neden / çözüm |
 |---|---|
+| Betik: "Erişim engellendi" / "Permission denied" | Çalıştırma izni olmayan eski klon: `git pull`; arşivden açılmış kopyada betiklere `chmod +x` |
+| `### compiler aarch64-linux` yazıp mesajsız duruyor; git "dubious ownership" | Depo klasörü root'a ait: §1'deki `chown` |
+| `curl 92 HTTP/2 stream … CANCEL`, `tar: Unexpected EOF` | İndirme yarıda kaldı: yarım derleyici arşivini (`x86_64-gcc-*.tar.xz`) silip `00`'ı yeniden çalıştırın |
+| Çekirdek adımı: "no prepared kernel source yet" | `versions.env`'de 6.18/7.3 sürümü değişti: `./build.sh … --rebuild-kernel`. `trixie`/`debian`'da bu mesaj çıkmaz, eski paket sessizce kullanılır; sürüm değişince yine `--rebuild-kernel` |
+| Çekirdek derlemesi mesajsız ya da kısa hata listesiyle duruyor | `tail -50 kernels/<ad>/make.log`; indirme hatası da (`wget -q`) mesajsız kalır |
+| `03` mesaj vermeden kapanıyor | `kernels/<ad>/out/` içinde `linux-image-*.deb` yok ya da depo sunucusuna ulaşılamıyor |
 | Kart hiç açılmıyor (ARP yok) | BOOT FAT düzeni ve `uEnv.txt` (BELGE §12 #19, #20) |
 | `Who has 10.42.0.99?` | `booti` hatası: `Image` sıkıştırılmış mı (BELGE §22.5.1), DTB ya da initramfs adı |
 | Çekirdek açılıyor, kök bulunamıyor | `root=/dev/mmcblk${mmcdev}p2 rootfstype=btrfs`; çekirdekte `BTRFS_FS=y`, `MMC_SDHCI_AM654=y` |
@@ -346,7 +360,7 @@ yenisi kopyalanır (`kernels/<ad>/out/`'tan). Geri dönüş: yedeği eski adıyl
 | dmesg: `j722s-c71_0-fw` yüklenemedi | C7x firmware bağları; `03` "2c" (BELGE §23.4) |
 | Çekirdek derlemesinde anlamsız bağlama hatası (ör. `put_unaligned_le64`) | Kaynak yarım açılmış (derleme makinesi çöktü): `rm -rf kernels/<ad>/src`, yeniden çalıştırın |
 | `git am` HDMI yamasında duruyor | Yeni 6.18.y'de kod yeri değişmiş: HDMI-YAMALARI §5 |
-| `03`: "kernel mismatch" | `out/` içindeki paket ile `release` farklı derlemelerden: çekirdeği yeniden derleyin |
+| `03`: "kernel mismatch" | `kernels/<ad>/out/` (T3: `out/kernel/`) içindeki paket ile `release` farklı derlemelerden: `--rebuild-kernel` |
 | apt: imza `Not live until …` | Saat geride; `03` düzeltir (BELGE §12 #13) |
 | Pardus: `xfce4 : Depends: xfdesktop4 …` | `xfdesktop4-data` sabitlemesi (BELGE §12 #17) |
 | `05-kernel-deploy`: "No space left" | BOOT dolu; eski `.prev` yedekleri (BELGE §22.5) |
