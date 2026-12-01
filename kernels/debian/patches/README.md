@@ -11,6 +11,10 @@ kaynağının üstüne uygular. Toplam 24 yama var; hiçbiri bizim yazdığımı
 | 0023 | GPU düğümü (PowerVR BXS-4-64) | ana Linux v7.4, commit `9c8d40bf` (Michael Walle / TI) |
 | 0024 | Video çözücüye (VPU) çip içi SRAM | ana Linux v7.4, commit `330236fd` (Brandon Brnich / TI) |
 
+`0023` ve `0024` yama dosyalarındaki `From` satırları, yamaların üretildiği yerel ağacın
+commit damgalarıdır (`41c517...`, `14dd...`); ana Linux v7.4 commit'leri ise `9c8d40bf` ve
+`330236fd`'dir.
+
 **Kart tanımı (DTS) yama değil:** `board/dts/` klasöründe duruyor ve
 Debian ile mainline çekirdekleri aynı dosyalardan derleniyor (`board/dts/README.md`). Önceden
 0023–0025 numaralı yamalardı (kart tanımı, `rgmii-id` + R5 kapalı, HDMI sesi yalnızca çalma); git

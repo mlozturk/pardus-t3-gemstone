@@ -10,7 +10,7 @@ uyarlanıyor:
 
 | Yama | Ne | Kaynak |
 |---|---|---|
-| 0001 | `drivers/gpu/drm/tidss` (ekran) ve `drivers/gpu/drm/imagination` (GPU) sürücüleri ile `include/uapi/drm/pvr_drm.h`, kernel.org **v6.18.64**'ten değiştirilmeden | kernel.org |
+| 0001 | `drivers/gpu/drm/tidss` (ekran) ve `drivers/gpu/drm/imagination` (GPU) sürücüleri, kernel.org **v6.18.64**'ten değiştirilmeden. `include/uapi/drm/pvr_drm.h` 6.12'dekiyle aynı olduğu için yamada yer almaz | kernel.org |
 | 0002–0013 | 6.18 serisinden alınan 12 yama: HDMI yamaları ve bu karta gereken DTS/binding bağımlılıkları (`lts-hdmi` 0001, 0005, 0009, 0011–0018, 0020), olduğu gibi | Tomi Valkeinen'in serisi |
 | 0014 | 6.12 uyarlaması (aşağıda) | bizim |
 

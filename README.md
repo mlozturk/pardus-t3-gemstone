@@ -31,7 +31,7 @@ The detailed documents are in Turkish:
 |---|---|
 | [docs/OZET.md](docs/OZET.md) | What is produced, and how to reproduce it |
 | [docs/PROSEDUR.md](docs/PROSEDUR.md) | Step-by-step reproduction |
-| [docs/HDMI-YAMALARI.md](docs/HDMI-YAMALARI.md) | The HDMI kernel patches; Debian 7.2, 6.18 LTS and 7.3 differences |
+| [docs/HDMI-YAMALARI.md](docs/HDMI-YAMALARI.md) | The HDMI kernel patches; Debian 7.2, 6.18 LTS, 7.3 and trixie 6.12 differences |
 | [docs/BELGE.md](docs/BELGE.md) | Detailed technical document (rationale, solved problems) |
 | [docs/SURUM-NOTLARI.md](docs/SURUM-NOTLARI.md) | Release notes for the produced images |
 
@@ -126,7 +126,7 @@ up the board's display subsystem (DSS); see
 |---|---|---|---|
 | `lts-hdmi` | kernel.org 6.18 LTS (6.18.64) + 20 HDMI patches backported to 6.18 | yes | **Desktop, long-term.** Recommended desktop configuration; 6.18 LTS gets fixes until December 2028 |
 | `mainline` | kernel.org 6.18 LTS (6.18.64), unpatched | no | **Headless, long-term.** Recommended headless configuration; smallest image |
-| `stable-hdmi` | kernel.org 7.3.5 + 21 HDMI patches backported to 7.3 | yes | Trying a newer kernel on the desktop. Not LTS; ends when 7.4 ships |
+| `stable-hdmi` | kernel.org 7.3.5 + 21 HDMI patches backported to 7.3 | yes | Trying a newer kernel on the desktop. Not LTS; ends a few weeks after 7.4 ships |
 | `stable` | kernel.org 7.3.5, unpatched | no | Trying a newer kernel headless. Not LTS |
 | `trixie-hdmi` | Debian trixie `linux 6.12.118-1` (the kernel Pardus 25 uses) + display/GPU drivers from 6.18 + HDMI/DTS patches (14 patches) | yes | Desktop with Pardus 25's own kernel |
 | `trixie` | Debian trixie `linux 6.12.118-1`, Debian config + board drivers | no | Headless with Pardus 25's own kernel |
@@ -289,17 +289,17 @@ the board's processor, the **TI AM67A** (J722S):
 ```
 
 When Linux boots it reads the board's hardware description, in which every part has an identity tag.
-Our display unit's tag is `ti,am62p52-dss`. The display driver (`tidss`) only drives the tags in its
+Our display unit's tag is `ti,am62p-dss`. The display driver (`tidss`) only drives the tags in its
 list; a part not in the list is never started.
 
 | Chips the `tidss` driver knows | Mainline / Debian | TI / T3 kernel | Our patched kernel |
 |---|---|---|---|
 | AM625, AM62A, AM65x, J721E, K2G | yes | yes | yes |
 | AM62L | no | yes | yes |
-| **AM62P / J722S / AM67A** (`ti,am62p52-dss`) | no | yes | yes |
+| **AM62P / J722S / AM67A** (`ti,am62p-dss`) | no | yes | yes |
 
-Because this support has not landed in mainline Linux (kernel.org) yet, no Debian version — 6.12,
-7.2, 7.3 or linux-next — drives the AM67A display unit.
+Because this support has not landed in mainline Linux (kernel.org) yet, the AM67A display unit
+does not work on Debian 6.12, 7.2 or 7.3, nor on mainline 7.4 or linux-next.
 
 ### Our approach and roadmap
 

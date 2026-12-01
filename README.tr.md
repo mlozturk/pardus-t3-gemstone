@@ -31,7 +31,7 @@ kök dosya sistemi tek komutla derlenir. Çıktı bir ISO değil; SD karta yazı
 |---|---|
 | [docs/OZET.md](docs/OZET.md) | Neler üretiliyor, nasıl yeniden üretiliyor?|
 | [docs/PROSEDUR.md](docs/PROSEDUR.md) | Adım adım yeniden üretme |
-| [docs/HDMI-YAMALARI.md](docs/HDMI-YAMALARI.md) | HDMI çekirdek yamaları; Debian 7.2, 6.18 LTS ve 7.3 farkları |
+| [docs/HDMI-YAMALARI.md](docs/HDMI-YAMALARI.md) | HDMI çekirdek yamaları; Debian 7.2, 6.18 LTS, 7.3 ve trixie 6.12 farkları |
 | [docs/BELGE.md](docs/BELGE.md) | Ayrıntılı teknik belge (gerekçeler, çözülen sorunlar) |
 | [docs/SURUM-NOTLARI.md](docs/SURUM-NOTLARI.md) | Üretilen imajların sürüm notu |
 
@@ -127,7 +127,7 @@ görüntü birimini (DSS) çalışır hale getirir; ayrıntı için aşağıdaki
 |---|---|---|---|
 | `lts-hdmi` | kernel.org 6.18 LTS (6.18.64) + 6.18'e taşınmış 20 HDMI yaması | var | **Masaüstü, uzun destek.** Önerilen masaüstü yapılandırması; 6.18 LTS'e Aralık 2028'e kadar düzeltme gelir |
 | `mainline` | kernel.org 6.18 LTS (6.18.64), yamasız | yok | **Ekransız, uzun destek.** Önerilen ekransız yapılandırması; en küçük imaj |
-| `stable-hdmi` | kernel.org 7.3.5 + 7.3'e taşınmış 21 HDMI yaması | var | Masaüstünde daha yeni çekirdek denemek. LTS değil; 7.4 çıkınca kapanır |
+| `stable-hdmi` | kernel.org 7.3.5 + 7.3'e taşınmış 21 HDMI yaması | var | Masaüstünde daha yeni çekirdek denemek. LTS değil; 7.4 çıktıktan birkaç hafta sonra kapanır |
 | `stable` | kernel.org 7.3.5, yamasız | yok | Ekransızda daha yeni çekirdek denemek. LTS değil |
 | `trixie-hdmi` | Debian trixie `linux 6.12.118-1` (Pardus 25'in kullandığı çekirdek) + 6.18'den ekran/GPU sürücüleri + HDMI/DTS yamaları (14 yama) | var | Pardus 25'in kendi çekirdeğiyle masaüstü |
 | `trixie` | Debian trixie `linux 6.12.118-1`, Debian ayarı + kart sürücüleri | yok | Pardus 25'in kendi çekirdeğiyle ekransız |
@@ -292,17 +292,17 @@ içindeki görüntü biriminde (DSS, Display Subsystem):
 ```
 
 Linux açılırken kartın donanım tarifini okur; her parçanın bir kimlik etiketi vardır. Kartımızın
-görüntü biriminin etiketi `ti,am62p52-dss`. Görüntü sürücüsü (`tidss`) yalnızca listesindeki
+görüntü biriminin etiketi `ti,am62p-dss`. Görüntü sürücüsü (`tidss`) yalnızca listesindeki
 etiketleri çalıştırır; listede olmayan parça hiç başlatılmaz.
 
 | `tidss` sürücüsünün tanıdığı yongalar | Ana Linux / Debian | TI / T3 çekirdeği | Yamalı çekirdeğimiz |
 |---|---|---|---|
 | AM625, AM62A, AM65x, J721E, K2G | var | var | var |
 | AM62L | yok | var | var |
-| **AM62P / J722S / AM67A** (`ti,am62p52-dss`) | yok | var | var |
+| **AM62P / J722S / AM67A** (`ti,am62p-dss`) | yok | var | var |
 
-Bu destek ana Linux'a (kernel.org) henüz girmediği için Debian'ın hiçbir sürümünde — 6.12, 7.2,
-7.3 ve linux-next dahil — AM67A görüntü birimi çalışmaz.
+Bu destek ana Linux'a (kernel.org) henüz girmediği için AM67A görüntü birimi Debian 6.12, 7.2 ve
+7.3'te, mainline 7.4'te ve linux-next'te çalışmaz.
 
 ### Yaklaşımımız ve yol haritası
 
