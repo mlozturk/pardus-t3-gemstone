@@ -1,6 +1,7 @@
 # --- downloaded sources (scripts/00-fetch-sources.sh) ---
 /gcc-*-nolibc/
 /x86_64-gcc-*.tar.xz
+/x86_64-gcc-*.tar.xz.part
 /u-boot/
 /linux/
 /trusted-firmware-a/
@@ -19,6 +20,10 @@ kernels/*/src/
 kernels/*/build/
 kernels/*/out/
 kernels/*/*.tar.*
+kernels/*/*.dsc
+kernels/*/*.deb
+kernels/*/*.log
+kernels/*/config-debian*
 kernels/*/dmesg-*.txt
 
 # --- logs ---
@@ -27,6 +32,9 @@ kernels/*/dmesg-*.txt
 # --- local build preference markers ---
 /.kernel
 /.flavor
+/.lite
+/.vendor-bl
+/.vendor-initrd
 
 # --- editor / tool leftovers ---
 .configopencode*.jsonc

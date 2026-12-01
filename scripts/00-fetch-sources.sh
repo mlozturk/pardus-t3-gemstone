@@ -13,8 +13,12 @@ URL=https://mirrors.edge.kernel.org/pub/tools/crosstool/files/bin/x86_64/$GCC
 for t in aarch64-linux arm-linux-gnueabi; do
   if [ ! -x "gcc-$GCC-nolibc/$t/bin/$t-gcc" ]; then
     echo "### compiler $t"
-    wget -nc -q --show-progress "$URL/x86_64-gcc-$GCC-nolibc-$t.tar.xz"
-    tar xf "x86_64-gcc-$GCC-nolibc-$t.tar.xz"
+    a=x86_64-gcc-$GCC-nolibc-$t.tar.xz
+    if [ ! -f "$a" ]; then
+      wget -q --show-progress "$URL/$a" -O "$a.part" || { echo "download failed: $URL/$a"; exit 1; }
+      mv "$a.part" "$a"
+    fi
+    tar xf "$a" || { echo "broken archive, delete it and run again: $a"; exit 1; }
   fi
 done
 

@@ -100,7 +100,8 @@ DTB_ONLY=1 kernels/lts-hdmi/build.sh      # yalnız kart tanımı değiştiyse (
    içindeki **20 HDMI yaması** `git am` ile uygulanır (`docs/HDMI-YAMALARI.md`). Sürüm ya da yama
    kümesi değişince kaynak kendiliğinden yeniden hazırlanır.
 3. Ayar: `defconfig`, yalnız TI K3, kartın sürücüleri (BELGE §24.2), üstüne ekran birimi
-   (`DRM_TIDSS`), HDMI köprüsü (`DRM_SII902X`), HDMI ses (McASP, `SND_SOC_TI_UDMA_PCM`,
+   (`DRM_TIDSS`), HDMI köprüsü (`DRM_SII902X`), HDMI soketi (`DRM_DISPLAY_CONNECTOR`), DSI PHY
+   (`PHY_CADENCE_DPHY`), USB ses (`SND_USB_AUDIO`), HDMI ses (McASP, `SND_SOC_TI_UDMA_PCM`,
    `SND_SOC_TI_EDMA_PCM`, `SND_SOC_TI_SDMA_PCM`, simple-card, hdmi-codec), HDMI'da metin konsolu.
    Ayarın reddettiği seçenek olursa `WARNING` yazar.
 4. `make bindeb-pkg` → `kernels/lts-hdmi/out/linux-image-6.18.64-gemstone-hdmi+_6.18.64-1gemstone1_arm64.deb`,
@@ -149,7 +150,8 @@ denetlenir). `dpkg-source -x` ile Debian yamaları uygulanmış ağaç açılır
   sayıda modül derlediği için ~3 saat sürer.
 - **HDMI'lı:** `kernels/trixie-hdmi/patches/` içindeki **14 yama**
   ([README](../kernels/trixie-hdmi/patches/README.md)): 6.18.64'ten ekran (`tidss`) ve GPU
-  (`imagination`) sürücüleri, 6.18 HDMI serisinden alınan 12 yama, 6.12 uyarlaması. Debian'ın
+  (`imagination`) sürücüleri, 6.18 serisinden alınan 12 yama (HDMI ve gerekli DTS/binding
+  yamaları), 6.12 uyarlaması. Debian'ın
   6.12 ayarında `DRM_TIDSS`, `DRM_SII902X`, `DRM_DISPLAY_CONNECTOR`, `SND_SIMPLE_CARD` ve
   `SND_SOC_HDMI_CODEC` zaten açık. HDMI betiğinin eklediği: `DRM_POWERVR`, `PHY_CADENCE_DPHY`,
   `SND_SOC_DAVINCI_MCASP`, `SND_SOC_TI_UDMA_PCM`, `SND_SOC_TI_EDMA_PCM`, `SND_SOC_TI_SDMA_PCM`.
@@ -167,7 +169,8 @@ denetlenir). `dpkg-source -x` ile Debian yamaları uygulanmış ağaç açılır
 
 ### 4.6 Kart tanımı (device tree)
 
-Tek kaynak `board/dts/` (`board/dts/README.md`): görüntü dışı her şey `-common.dtsi`, HDMI/ses
+T3 6.12 çekirdeği dışındaki bütün çekirdekler için tek kaynak `board/dts/` (`board/dts/README.md`;
+T3 çekirdeği kendi ağacındaki DTS'i kullanır): görüntü dışı her şey `-common.dtsi`, HDMI/ses
 `-display.dtsi`, 7.4 öncesi çekirdekler için GPU `-gpu-v7.4.dtsi` (Debian 7.2.12 hariç; orada GPU/VPU düğümleri 0023–0024 yamalarıyla gelir). Değiştirince:
 `DTB_ONLY=1 kernels/<ad>/build.sh`, sonra §7.2 ile karta ya da §5 ile yeni imaj.
 
@@ -281,7 +284,7 @@ uname -r                                    # ör. 6.18.64-gemstone-hdmi+ / 6.12
 systemd-analyze; free -h
 lsmod | grep -E 'tidss|sii902x|powervr|rtw88|m_can'
 cat /sys/class/remoteproc/*/state           # C7x: running
-dmesg --level=err,warn | head -40           # beklenenler: BELGE §24.5 tablosu
+sudo dmesg --level=err,warn | head -40      # beklenenler: BELGE §24.5 tablosu
 aplay -l; speaker-test -c 2 -t sine -f 440 -l 1      # masaüstü, hoparlörlü HDMI ekranda
 ```
 
@@ -334,9 +337,6 @@ yenisi kopyalanır (`kernels/<ad>/out/`'tan). Geri dönüş: yedeği eski adıyl
 4. **Çökmeden sonra:** çekirdek derleme klasöründe boş (0 bayt) `.o` dosyaları kalabilir:
    `find kernels/<ad>/build -name '*.o' -size 0 -delete`. Yarım açılmış kaynağı ve yarım rootfs'i
    betikler kendileri tanıyıp yeniden kurar.
-5. **Şifresiz sudo (otomasyon için, geçici):** `/etc/sudoers.d/gemstone-build` yalnız `go`,
-   `go-pardus`, `03`, `04` için. Bu betikler kullanıcının yazabildiği klasörde durduğu için kural
-   root'a eşdeğerdir. İş bitince: `sudo rm /etc/sudoers.d/gemstone-build`.
 
 ## 9. Sorun giderme
 

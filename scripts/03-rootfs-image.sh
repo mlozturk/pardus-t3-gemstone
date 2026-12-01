@@ -101,7 +101,7 @@ case "$KERNEL" in
 esac
 [ "$KERNEL" = t3 ] || SUFFIX=$SUFFIX-k$KERNEL
 # exactly one kernel package: the newest one (older builds may still lie next to it)
-KDEB=$(ls -t "$KDIR"/linux-image-*.deb 2>/dev/null | head -1)
+KDEB=$(ls -t "$KDIR"/linux-image-*.deb 2>/dev/null | head -1 || true)
 [ -n "$KDEB" ] || { echo "no linux-image-*.deb in $KDIR (build the kernel first)"; exit 1; }
 IMG=$OUT/t3-gem-o1-$DISTRO-$SUITE-arm64-$FLAVOR-$(date +%Y%m%d)$SUFFIX.img
 # Ethernet: static address in T3's own U-Boot convention (board 10.42.0.12, host PC 10.42.0.11)
@@ -117,7 +117,7 @@ log(){ echo "### $*"; }
 # This changes the HOST clock from an unauthenticated HTTP header: meant for a throw-away build
 # machine whose clock drifts. On a real machine use NTP and run with FIX_CLOCK=0.
 srv=
-[ "${FIX_CLOCK:-1}" = 1 ] && srv=$(wget -qS --spider "$MIRROR/dists/$BSUITE/InRelease" 2>&1 | sed -n 's/^ *Date: //p' | head -1)
+[ "${FIX_CLOCK:-1}" = 1 ] && srv=$(wget -qS --spider "$MIRROR/dists/$BSUITE/InRelease" 2>&1 | sed -n 's/^ *Date: //p' | head -1 || true)
 if [ -n "$srv" ]; then
   diff=$(( $(date -d "$srv" +%s) - $(date +%s) ))
   if [ "${diff#-}" -gt 300 ]; then
@@ -140,7 +140,7 @@ fetch_keyring(){  # $1 = pool dir URL, $2 = package name, $3 = output .gpg
   [ -s "$3" ] && return 0
   log "fetching current $2"
   local kd deb; kd=$(mktemp -d)
-  deb=$(wget -qO- "$1/" | grep -o "$2_[0-9.]*_all\.deb" | sort -V | tail -1)
+  deb=$(wget -qO- "$1/" | grep -o "$2_[0-9.]*_all\.deb" | sort -V | tail -1 || true)
   [ -n "$deb" ] || { echo "cannot find $2 in $1"; exit 1; }
   wget -q -O "$kd/k.deb" "$1/$deb"
   dpkg-deb -x "$kd/k.deb" "$kd/x"

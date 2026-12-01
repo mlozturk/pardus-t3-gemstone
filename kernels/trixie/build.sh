@@ -116,7 +116,7 @@ for o in "${WANT[@]}"; do grep -qE "^CONFIG_$o=[ym]" "$O/.config" || echo "WARNI
 echo "### build start $(date)"
 make O="$O" ARCH=arm64 CROSS_COMPILE="$CC" -j"$(nproc)" KDEB_PKGVERSION=$PKGVER DPKG_FLAGS=-d \
      DEB_BUILD_PROFILES="pkg.linux-upstream.nokernelheaders pkg.linux-upstream.nokerneldbg" bindeb-pkg > "$K/make.log" 2>&1 \
-  || { grep -E 'error|Error' "$K/make.log" | tail -30; exit 1; }
+  || { grep -E 'error|Error' "$K/make.log" | tail -30 || true; echo "kernel build failed, full log: $K/make.log"; exit 1; }
 rm -f "$OUTD"/linux-*.deb
 mv -f "$K"/linux-*.deb "$OUTD/" 2>/dev/null || mv -f "$O"/../linux-*.deb "$OUTD/" 2>/dev/null || true
 cp "$O/arch/arm64/boot/Image" "$OUTD/"

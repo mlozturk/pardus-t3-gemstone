@@ -121,6 +121,5 @@ olabilir; çekirdek, bootloader ve kart tanımı aynı kaynaklardan üretilir.
 | Masaüstüne tarayıcı | `lite`'ta bilerek yok; `full`'da Firefox var |
 | Masaüstünün GPU ile çizilmesi | Bilerek kapalı (`glamor`); GPU yalnız Vulkan'a açık |
 
-Derleme makinesindeki şifresiz `sudo` kuralı (`/etc/sudoers.d/gemstone-build`) iş bitince
-kaldırılmalı: `sudo rm /etc/sudoers.d/gemstone-build`. Karttaki sınırlı kural imaja konmaz; yeni
-kartta `scripts/05` öncesi bir kez elle eklenir (BELGE §22.3; güvenlik: §22.8).
+Karttaki şifresiz `sudo` kuralı imaja konmaz; yeni kartta `scripts/05` öncesi bir kez elle eklenir
+(BELGE §22.3; güvenlik: §22.8).
